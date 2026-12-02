@@ -34,6 +34,8 @@ One file per generated type, plus an `index.ts` re-exporting all of them. `Names
 
 Endpoints become classes deriving from the TypedRest endpoint types, exposing their children as getters. DTOs become interfaces, and schemas with an `enum` become literal union type aliases.
 
+A `oneOf` or `anyOf` becomes a single interface holding the properties of every variant. See [Schema composition](https://typedrest.net/code-generation/#schema-composition) for the details and the warnings this can report.
+
 ## Extension points
 
 `GenerateTypedRestTypeScript()` takes an optional `PatternRegistry` controlling what is inferred, and an optional `BuilderRegistry` controlling what is emitted:

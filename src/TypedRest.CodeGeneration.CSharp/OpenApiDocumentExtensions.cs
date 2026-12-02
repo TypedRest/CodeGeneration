@@ -2,6 +2,7 @@
 using NanoByte.CodeGeneration;
 using TypedRest.CodeGeneration.CSharp.Dtos;
 using TypedRest.CodeGeneration.CSharp.Endpoints;
+using TypedRest.CodeGeneration.Generation;
 using TypedRest.CodeGeneration.Patterns;
 
 namespace TypedRest.CodeGeneration.CSharp;
@@ -10,13 +11,13 @@ public static class OpenApiDocumentExtensions
 {
     extension(OpenApiDocument doc)
     {
-        public IEnumerable<ICSharpType> GenerateTypedRest(GenerationOptions options, PatternRegistry? patterns = null, BuilderRegistry? builders = null)
+        public IEnumerable<ICSharpType> GenerateTypedRest(GenerationOptions options, PatternRegistry? patterns = null, BuilderRegistry? builders = null, IGenerationLog? log = null)
         {
             var naming = options.NamingStrategy();
             var jsonAttributes = options.JsonAttributes();
             var types = doc.GenerateTypedRestEndpoints(naming, options.GenerateInterfaces, options.GenerateEntryConstructor, patterns, builders, jsonAttributes);
             return options.GenerateDtos
-                ? types.Concat(doc.GenerateDtos(naming, options.LanguageVersion, jsonAttributes))
+                ? types.Concat(doc.GenerateDtos(naming, options.LanguageVersion, jsonAttributes, log))
                 : types;
         }
 
@@ -32,9 +33,9 @@ public static class OpenApiDocumentExtensions
             return generator.Generate(entryEndpoint);
         }
 
-        public IEnumerable<ICSharpType> GenerateDtos(INamingStrategy naming, LanguageVersion languageVersion = LanguageVersion.Latest, JsonAttributes? jsonAttributes = null)
+        public IEnumerable<ICSharpType> GenerateDtos(INamingStrategy naming, LanguageVersion languageVersion = LanguageVersion.Latest, JsonAttributes? jsonAttributes = null, IGenerationLog? log = null)
         {
-            var generator = new DtoGenerator(naming, languageVersion, jsonAttributes);
+            var generator = new DtoGenerator(naming, languageVersion, jsonAttributes) {Log = log ?? NullGenerationLog.Instance};
             return generator.Generate(doc.Components?.Schemas ?? new Dictionary<string, IOpenApiSchema>());
         }
     }

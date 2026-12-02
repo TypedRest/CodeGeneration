@@ -31,7 +31,7 @@ public static class OpenApiDocumentExtensions
 
             var types = doc.GenerateTypedRestKotlinEndpoints(naming, options.GenerateInterfaces, log, patterns, builders, typeNames).ToList();
             if (options.GenerateDtos)
-                types.AddRange(doc.GenerateKotlinDtos(naming, typeNames));
+                types.AddRange(doc.GenerateKotlinDtos(naming, typeNames, log));
 
             var writer = new KotlinWriter(options.ResolveSerializer(), options.GenerateEntryConstructor);
             return types.Select(type => (IGeneratedFile)new KotlinGeneratedFile(type, writer));
@@ -54,7 +54,7 @@ public static class OpenApiDocumentExtensions
         /// <summary>
         /// Generates Kotlin types for the schemas in <paramref name="doc"/>.
         /// </summary>
-        public IEnumerable<IJvmType> GenerateKotlinDtos(INamingStrategy naming, TypeNameRegistry? typeNames = null)
-            => new DtoGenerator(naming, typeNames).Generate(doc.Components?.Schemas ?? new Dictionary<string, IOpenApiSchema>());
+        public IEnumerable<IJvmType> GenerateKotlinDtos(INamingStrategy naming, TypeNameRegistry? typeNames = null, IGenerationLog? log = null)
+            => new DtoGenerator(naming, typeNames) {Log = log ?? NullGenerationLog.Instance}.Generate(doc.Components?.Schemas ?? new Dictionary<string, IOpenApiSchema>());
     }
 }

@@ -1,4 +1,5 @@
 using Microsoft.CodeAnalysis;
+using TypedRest.CodeGeneration.Generation;
 
 namespace TypedRest.CodeGeneration.CSharp;
 
@@ -39,4 +40,15 @@ internal static class Diagnostics
         "TRCG006", "Unknown serializer",
         "The TypedRestOpenApi item '{0}' specifies the unknown serializer '{1}', expected one of: {2}",
         Category, DiagnosticSeverity.Error, isEnabledByDefault: true, helpLinkUri: HelpLink);
+
+    /// <summary>
+    /// Returns a descriptor for a message reported by the C# backend, keeping its own code so it can be suppressed individually.
+    /// </summary>
+    public static DiagnosticDescriptor For(GenerationMessage message)
+        => new(
+            message.Code, "TypedRest code generation",
+            "{0}: {1}",
+            Category,
+            message.Severity == GenerationSeverity.Warning ? DiagnosticSeverity.Warning : DiagnosticSeverity.Info,
+            isEnabledByDefault: true, helpLinkUri: HelpLink);
 }

@@ -31,7 +31,7 @@ public static class OpenApiDocumentExtensions
 
             var types = doc.GenerateTypedRestJavaEndpoints(naming, options.GenerateInterfaces, log, patterns, builders, typeNames).ToList();
             if (options.GenerateDtos)
-                types.AddRange(doc.GenerateJavaDtos(naming, typeNames));
+                types.AddRange(doc.GenerateJavaDtos(naming, typeNames, log));
 
             var writer = new JavaWriter(options.ResolveSerializer(), options.GenerateEntryConstructor, options.NullableAnnotations);
             return types.Select(type => (IGeneratedFile)new JavaGeneratedFile(type, writer));
@@ -54,7 +54,7 @@ public static class OpenApiDocumentExtensions
         /// <summary>
         /// Generates Java types for the schemas in <paramref name="doc"/>.
         /// </summary>
-        public IEnumerable<IJvmType> GenerateJavaDtos(INamingStrategy naming, TypeNameRegistry? typeNames = null)
-            => new DtoGenerator(naming, typeNames).Generate(doc.Components?.Schemas ?? new Dictionary<string, IOpenApiSchema>());
+        public IEnumerable<IJvmType> GenerateJavaDtos(INamingStrategy naming, TypeNameRegistry? typeNames = null, IGenerationLog? log = null)
+            => new DtoGenerator(naming, typeNames) {Log = log ?? NullGenerationLog.Instance}.Generate(doc.Components?.Schemas ?? new Dictionary<string, IOpenApiSchema>());
     }
 }

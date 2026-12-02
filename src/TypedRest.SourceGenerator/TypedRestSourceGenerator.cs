@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 using NanoByte.CodeGeneration;
+using TypedRest.CodeGeneration.Generation;
 
 namespace TypedRest.CodeGeneration.CSharp;
 
@@ -93,13 +94,17 @@ public class TypedRestSourceGenerator : IIncrementalGenerator
 
         string prefix = PathHelper.Sanitize(PathHelper.FileStem(spec.Path));
         var hintNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var log = new CollectingGenerationLog();
         try
         {
-            foreach (var type in doc.GenerateTypedRest(options))
+            foreach (var type in doc.GenerateTypedRest(options, log: log))
             {
                 context.CancellationToken.ThrowIfCancellationRequested();
                 context.AddSource(HintName(hintNames, prefix, type.Identifier), type.ToSyntax().GetText(Encoding.UTF8));
             }
+
+            foreach (var message in log.Messages)
+                context.ReportDiagnostic(Diagnostic.Create(Diagnostics.For(message), location, fileName, message.Text));
         }
         catch (OperationCanceledException)
         {

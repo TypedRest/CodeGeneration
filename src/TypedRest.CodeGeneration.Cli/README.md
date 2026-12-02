@@ -32,6 +32,8 @@ Generates a TypedRest client.
 | `--lang-version`                  | The minimum C# version the generated code must compile with, using the same values as the MSBuild `LangVersion` property. **C# only.** | `latest`         |
 | `--serializer`                    | The JSON serializer the generated DTOs are annotated for. See below.                                                                   | per language     |
 
+A `oneOf` or `anyOf` becomes a single type holding the properties of every variant. See [Schema composition](https://typedrest.net/code-generation/#schema-composition) for the details and the warnings this can report.
+
 ### C#
 
 The generated code derives from the [`TypedRest`](https://www.nuget.org/packages/TypedRest/) package, so run `dotnet add package TypedRest` in the consuming project.

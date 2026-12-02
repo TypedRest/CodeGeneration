@@ -1,3 +1,4 @@
+using TypedRest.CodeGeneration.Generation;
 using TypedRest.CodeGeneration.TypeScript.Model;
 
 namespace TypedRest.CodeGeneration.TypeScript.Dtos;
@@ -29,6 +30,11 @@ public abstract class DtoBuilder(string key, IOpenApiSchema schema, INamingStrat
     /// Types generated for schemas inlined in <see cref="Schema"/>.
     /// </summary>
     protected readonly List<ITsType> ChildTypes = [];
+
+    /// <summary>
+    /// Collects messages about aspects of the schema that the generated type cannot express.
+    /// </summary>
+    public IGenerationLog Log { get; set; } = NullGenerationLog.Instance;
 
     /// <summary>
     /// Returns a builder suitable for <paramref name="schema"/>, or <c>null</c> if it needs no type of its own.

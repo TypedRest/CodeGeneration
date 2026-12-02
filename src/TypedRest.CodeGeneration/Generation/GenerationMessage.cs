@@ -25,7 +25,7 @@ public sealed class GenerationMessage
     /// Creates a new generation message.
     /// </summary>
     /// <param name="severity">How important the message is.</param>
-    /// <param name="code">A stable identifier for the kind of message, e.g. <c>TRCG101</c>.</param>
+    /// <param name="code">A stable identifier for the kind of message, e.g. <c>TRCG105</c>.</param>
     /// <param name="text">A human-readable description.</param>
     /// <param name="endpointKey">The key of the endpoint the message is about, if any.</param>
     public GenerationMessage(GenerationSeverity severity, string code, string text, string? endpointKey = null)
@@ -42,7 +42,7 @@ public sealed class GenerationMessage
     public GenerationSeverity Severity { get; }
 
     /// <summary>
-    /// A stable identifier for the kind of message, e.g. <c>TRCG101</c>.
+    /// A stable identifier for the kind of message, e.g. <c>TRCG105</c>.
     /// </summary>
     public string Code { get; }
 
