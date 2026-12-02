@@ -5,11 +5,21 @@ using TypedRest.CodeGeneration.Generation;
 
 namespace TypedRest.CodeGeneration.CSharp;
 
-public class NamingStrategy(string serviceName, string endpointNamespace, string dtoNamespace) : INamingStrategy
+/// <summary>
+/// The default <see cref="INamingStrategy"/> for C# clients.
+/// </summary>
+/// <param name="serviceName">The service name to use for the entry endpoint.</param>
+/// <param name="endpointNamespace">The namespace to place endpoint types in.</param>
+/// <param name="dtoNamespace">The namespace to place DTO types in.</param>
+/// <param name="untypedFallback">The type to use for schemas that carry no usable type information. Must match the serializer the DTOs are annotated for (see <see cref="JsonAttributes.UntypedObject"/>). Defaults to Newtonsoft's <c>JObject</c>.</param>
+public class NamingStrategy(string serviceName, string endpointNamespace, string dtoNamespace, CSharpIdentifier? untypedFallback = null) : INamingStrategy
 {
     protected readonly string ServiceName = serviceName;
     protected readonly string EndpointNamespace = endpointNamespace;
     protected readonly string DtoNamespace = dtoNamespace;
+
+    /// <summary>The type to use for schemas that carry no usable type information.</summary>
+    protected readonly CSharpIdentifier UntypedFallback = untypedFallback ?? new NewtonsoftAttributes().UntypedObject;
 
     public virtual string Property(string key)
         => Normalize(key);
@@ -56,7 +66,7 @@ public class NamingStrategy(string serviceName, string endpointNamespace, string
             ("array", _) => CSharpIdentifier.ListOf(TypeFor(schema!.Items, nullableReferenceTypes)),
             _ when schema.GetReferenceId() is {Length: > 0} id => DtoType(id),
             _ when schema?.AdditionalProperties is {} props => CSharpIdentifier.DictionaryOf(CSharpIdentifier.String, TypeFor(props, nullableReferenceTypes)),
-            _ => new CSharpIdentifier("Newtonsoft.Json.Linq", "JObject")
+            _ => UntypedFallback
         };
 
         bool isValueType = schema.GetTypeIdentifier() is "integer" or "number" or "boolean" || schema.HasValueTypeFormat();

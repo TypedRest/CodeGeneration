@@ -50,6 +50,11 @@ public abstract class JsonAttributes
     public abstract CSharpIdentifier? RuntimeSerializer { get; }
 
     /// <summary>
+    /// The serializer's mutable JSON object type, used for schemas that carry no usable type information.
+    /// </summary>
+    public abstract CSharpIdentifier UntypedObject { get; }
+
+    /// <summary>
     /// Carries the wire name of a property whose C# name differs from it.
     /// </summary>
     public abstract CSharpAttribute PropertyName(string name);
@@ -76,6 +81,9 @@ public sealed class NewtonsoftAttributes : JsonAttributes
 
     /// <inheritdoc/>
     public override CSharpIdentifier? RuntimeSerializer => null;
+
+    /// <inheritdoc/>
+    public override CSharpIdentifier UntypedObject => new("Newtonsoft.Json.Linq", "JObject");
 
     /// <inheritdoc/>
     public override CSharpAttribute PropertyName(string name)
@@ -106,6 +114,13 @@ public sealed class SystemTextJsonAttributes : JsonAttributes
 
     /// <inheritdoc/>
     public override CSharpIdentifier? RuntimeSerializer => new("TypedRest.Serializers", "SystemTextJsonSerializer");
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// System.Text.Json cannot round-trip Newtonsoft's <c>JObject</c>. <c>JsonObject</c> is its mutable counterpart and,
+    /// unlike <c>JsonElement</c>, a reference type, so it keeps the nullability handling of the <c>JObject</c> fallback.
+    /// </remarks>
+    public override CSharpIdentifier UntypedObject => new("System.Text.Json.Nodes", "JsonObject");
 
     /// <inheritdoc/>
     public override CSharpAttribute PropertyName(string name)

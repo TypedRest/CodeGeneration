@@ -40,12 +40,12 @@ Unlike the [source generator](https://www.nuget.org/packages/TypedRest.SourceGen
 
 Use `--generate-entry-constructor false` when the entry endpoint needs a custom error handler or default headers. The class and its base type are still generated, but the constructor is left for you to write in a partial class.
 
-`--serializer` picks which attributes carry the wire names on the generated DTOs:
+`--serializer` picks which attributes carry the wire names on the generated DTOs, and which type represents schemas without usable type information (e.g. `type: object` with no properties):
 
-| Value              | Property attribute   | Enum value attribute         | Runtime package                                                                        |
-| ------------------ | -------------------- | ---------------------------- | -------------------------------------------------------------------------------------- |
-| `newtonsoft`       | `[JsonProperty]`     | `[EnumMember]`               | [`TypedRest`](https://www.nuget.org/packages/TypedRest/)                               |
-| `system-text-json` | `[JsonPropertyName]` | `[JsonStringEnumMemberName]` | [`TypedRest.SystemTextJson`](https://www.nuget.org/packages/TypedRest.SystemTextJson/) |
+| Value              | Property attribute   | Enum value attribute         | Untyped object | Runtime package                                                                        |
+| ------------------ | -------------------- | ---------------------------- | -------------- | -------------------------------------------------------------------------------------- |
+| `newtonsoft`       | `[JsonProperty]`     | `[EnumMember]`               | `JObject`      | [`TypedRest`](https://www.nuget.org/packages/TypedRest/)                               |
+| `system-text-json` | `[JsonPropertyName]` | `[JsonStringEnumMemberName]` | `JsonObject`   | [`TypedRest.SystemTextJson`](https://www.nuget.org/packages/TypedRest.SystemTextJson/) |
 
     typedrest-codegen generate -f myapi.yml -o myclient/ -s MyService --generate-dtos --serializer system-text-json
 

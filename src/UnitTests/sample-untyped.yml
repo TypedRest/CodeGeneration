@@ -1,0 +1,32 @@
+openapi: 3.0.4
+info:
+  title: Untyped Service
+  version: 1.0.0
+paths: { }
+components:
+  schemas:
+    Widget:
+      required:
+        - name
+      type: object
+      properties:
+        name:
+          type: string
+          description: The name of the widget.
+        metadata:
+          type: object
+          description: Free-form metadata about the widget.
+        settings:
+          type: object
+          additionalProperties:
+            type: object
+          description: Free-form settings, grouped by section.
+      description: A widget with free-form properties.
+# Schemas without properties have to map to the serializer's own JSON object type, or the DTOs break at runtime.
+x-typedrest:
+  widgets:
+    kind: collection
+    uri: ./widgets
+    description: Collection of widgets.
+    schema:
+      $ref: '#/components/schemas/Widget'

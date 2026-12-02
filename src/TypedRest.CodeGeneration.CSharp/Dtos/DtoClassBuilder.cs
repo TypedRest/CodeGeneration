@@ -167,7 +167,7 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
     private static bool IsReferenceType(IOpenApiSchema? schema)
         => schema.GetTypeIdentifier() switch
         {
-            null or "object" => true, // $ref to a generated class, or the JObject fallback
+            null or "object" => true, // $ref to a generated class, or the JObject/JsonObject fallback
             "string" => schema!.Enum is not {Count: > 0} && !schema.HasValueTypeFormat(), // string/Uri, unless it is an inline enum or a format that maps to a value type (e.g. uuid)
             _ => false // integer/number/boolean map to value types
         };

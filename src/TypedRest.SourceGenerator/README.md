@@ -43,10 +43,10 @@ Note that `GenerateInterfaces` and `GenerateDtos` default to `true` here, while 
 
 `Serializer` picks which attributes carry the wire names on the generated DTOs:
 
-| Value              | Property attribute   | Enum value attribute         | Runtime package                                                                        |
-| ------------------ | -------------------- | ---------------------------- | -------------------------------------------------------------------------------------- |
-| `newtonsoft`       | `[JsonProperty]`     | `[EnumMember]`               | [`TypedRest`](https://www.nuget.org/packages/TypedRest/)                               |
-| `system-text-json` | `[JsonPropertyName]` | `[JsonStringEnumMemberName]` | [`TypedRest.SystemTextJson`](https://www.nuget.org/packages/TypedRest.SystemTextJson/) |
+| Value              | Property attribute   | Enum value attribute         | Untyped object | Runtime package                                                                        |
+| ------------------ | -------------------- | ---------------------------- | -------------- | -------------------------------------------------------------------------------------- |
+| `newtonsoft`       | `[JsonProperty]`     | `[EnumMember]`               | `JObject`      | [`TypedRest`](https://www.nuget.org/packages/TypedRest/)                               |
+| `system-text-json` | `[JsonPropertyName]` | `[JsonStringEnumMemberName]` | `JsonObject`   | [`TypedRest.SystemTextJson`](https://www.nuget.org/packages/TypedRest.SystemTextJson/) |
 
 To use System.Text.Json, add `TypedRest.SystemTextJson` to the consuming project and select it:
 

@@ -187,4 +187,33 @@ public class NamingStrategyFacts
            .TypeFor(new OpenApiSchemaReference("myType"))
            .Should().BeEquivalentTo(_namingStrategy.DtoType("myType"));
     }
+
+    [Fact]
+    public void TypeForUntypedObjectDefaultsToJObject()
+    {
+        _namingStrategy
+           .TypeFor(new OpenApiSchema {Type = JsonSchemaType.Object})
+           .Should().BeEquivalentTo(new CSharpIdentifier("Newtonsoft.Json.Linq", "JObject"));
+    }
+
+    [Theory]
+    [InlineData(null, "Newtonsoft.Json.Linq", "JObject")]
+    [InlineData(JsonAttributes.Newtonsoft, "Newtonsoft.Json.Linq", "JObject")]
+    [InlineData(JsonAttributes.SystemTextJson, "System.Text.Json.Nodes", "JsonObject")]
+    public void TypeForUntypedObjectMatchesSerializer(string? serializer, string ns, string name)
+    {
+        new GenerationOptions("MyService") {Serializer = serializer}
+           .NamingStrategy()
+           .TypeFor(new OpenApiSchema {Type = JsonSchemaType.Object})
+           .Should().BeEquivalentTo(new CSharpIdentifier(ns, name));
+    }
+
+    [Fact]
+    public void TypeForDictionaryOfUntypedObjectsWithSystemTextJson()
+    {
+        new GenerationOptions("MyService") {Serializer = JsonAttributes.SystemTextJson}
+           .NamingStrategy()
+           .TypeFor(new OpenApiSchema {Type = JsonSchemaType.Object, AdditionalProperties = new OpenApiSchema {Type = JsonSchemaType.Object}})
+           .Should().BeEquivalentTo(CSharpIdentifier.DictionaryOf(CSharpIdentifier.String, new CSharpIdentifier("System.Text.Json.Nodes", "JsonObject")));
+    }
 }

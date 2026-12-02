@@ -32,10 +32,11 @@ public class GenerationOptions : ClientGenerationOptions
     public override IReadOnlyCollection<string> SupportedSerializers => CSharp.JsonAttributes.Names;
 
     /// <summary>
-    /// Builds a <see cref="CSharp.NamingStrategy"/> applying the namespace fallbacks.
+    /// Builds a <see cref="CSharp.NamingStrategy"/> applying the namespace fallbacks and the untyped fallback of <see cref="ClientGenerationOptions.Serializer"/>.
     /// </summary>
+    /// <exception cref="ArgumentException">The serializer is not one of <see cref="SupportedSerializers"/>.</exception>
     public NamingStrategy NamingStrategy()
-        => new(ServiceName, Namespace ?? ServiceName, DtoNamespace ?? Namespace ?? ServiceName);
+        => new(ServiceName, Namespace ?? ServiceName, DtoNamespace ?? Namespace ?? ServiceName, JsonAttributes().UntypedObject);
 
     /// <summary>
     /// Builds the <see cref="CSharp.JsonAttributes"/> for <see cref="ClientGenerationOptions.Serializer"/>,
