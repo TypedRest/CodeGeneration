@@ -205,7 +205,7 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
     /// do not both generate a type called <c>Status</c>.
     /// </summary>
     private string ChildKey(string nameHint)
-        => Identifier.Name + nameHint;
+        => Identifier.Name + Words.ToPascalCase(nameHint);
 
     private JvmIdentifier AddChildType(DtoBuilder builder)
     {
