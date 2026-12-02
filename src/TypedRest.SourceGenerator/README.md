@@ -39,6 +39,8 @@ Each `TypedRestOpenApi` item supports the following metadata. Each can also be s
 
 Note that `GenerateInterfaces` and `GenerateDtos` default to `true` here, while the [command-line tool](https://www.nuget.org/packages/typedrest-codegen/) requires them to be turned on explicitly. Generated endpoints reference the DTO types by name, so turning `GenerateDtos` off means you have to provide those types yourself.
 
+A `oneOf` or `anyOf` becomes a single type holding the properties of every variant (see [Schema composition](https://typedrest.net/code-generation/#schema-composition)). A property that the variants declare with different types is generated as untyped, with warning `TRCG100`, and variants that are not objects are left out, with warning `TRCG106`. Add them to `<NoWarn>` if that is acceptable.
+
 ## Choosing a serializer
 
 `Serializer` picks which attributes carry the wire names on the generated DTOs:

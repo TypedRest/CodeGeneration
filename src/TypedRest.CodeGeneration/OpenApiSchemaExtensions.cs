@@ -8,6 +8,12 @@ public static class OpenApiSchemaExtensions
     private static readonly string[] ComponentPrefixes = ["#/components/schemas/", "#/definitions/"];
 
     /// <summary>
+    /// Every non-null JSON value type. A schema with this type accepts any JSON value (see <see cref="IsAnyJsonType"/>).
+    /// </summary>
+    public const JsonSchemaType AnyJsonType = JsonSchemaType.Boolean | JsonSchemaType.Integer | JsonSchemaType.Number
+                                            | JsonSchemaType.String | JsonSchemaType.Object | JsonSchemaType.Array;
+
+    /// <summary>
     /// Extracts the component name from a local schema <c>$ref</c> (OpenAPI 3.x or Swagger 2.0 style).
     /// </summary>
     /// <returns>The name of the component; <c>null</c> if <paramref name="reference"/> does not point to a local schema component.</returns>
@@ -33,13 +39,34 @@ public static class OpenApiSchemaExtensions
         /// Indicates whether the <paramref name="schema"/> allows <c>null</c> values (<c>nullable: true</c> in OpenAPI 3.0, <c>type: [..., "null"]</c> in OpenAPI 3.1+).
         /// </summary>
         public bool IsNullable()
-            => schema?.Type is {} schemaType && schemaType.HasFlag(JsonSchemaType.Null);
+        {
+            if (schema?.Type is {} schemaType)
+                return schemaType.HasFlag(JsonSchemaType.Null);
+
+            return (schema?.OneOf ?? []).Concat(schema?.AnyOf ?? []).Any(x => x.Type == JsonSchemaType.Null);
+        }
+
+        /// <summary>
+        /// Indicates whether the schema accepts any non-null JSON value type.
+        /// </summary>
+        public bool IsAnyJsonType()
+            => schema?.Type is {} schemaType && (schemaType & ~JsonSchemaType.Null) == AnyJsonType;
 
         /// <summary>
         /// Gets the name of the schema component the <paramref name="schema"/> refers to, if it is a reference.
         /// </summary>
         public string? GetReferenceId()
             => (schema as OpenApiSchemaReference)?.Reference.Id;
+
+        /// <summary>
+        /// Indicates whether the <paramref name="schema"/> is a reference to an enum component, which gets a type of its own
+        /// rather than being mapped to the primitive type it is based on.
+        /// </summary>
+        /// <remarks>Only <c>string</c> and <c>integer</c> enums get types of their own; other enums keep their primitive type.</remarks>
+        public bool IsEnumReference()
+            => schema.GetReferenceId() is {Length: > 0}
+            && schema!.Enum is {Count: > 0}
+            && schema.GetTypeIdentifier() is "string" or "integer";
 
         /// <summary>
         /// Gets the <c>type</c> of the <paramref name="schema"/> as a single identifier (e.g. <c>string</c>), ignoring whether <c>null</c> is also allowed.
@@ -75,6 +102,117 @@ public static class OpenApiSchemaExtensions
         /// </summary>
         public bool IsInlineObject()
             => schema is not OpenApiSchemaReference && schema.Properties is {Count: > 0};
+
+        /// <summary>
+        /// Indicates whether the <paramref name="schema"/> is an inline <c>allOf</c> composition of object schemas.
+        /// </summary>
+        public bool IsInlineObjectComposition()
+            => schema is not OpenApiSchemaReference
+            && schema.GetTypeIdentifier() is null or "object"
+            && schema.AllOf is {Count: > 0} allOf
+            && allOf.Any(x => x.GetTypeIdentifier() is null or "object")
+            && schema.GetAllOfReference() == null;
+
+        /// <summary>
+        /// Returns the <c>oneOf</c> and <c>anyOf</c> entries of the <paramref name="schema"/>, leaving out <c>{type: null}</c>
+        /// entries, which only make the value nullable.
+        /// </summary>
+        public IReadOnlyList<IOpenApiSchema> GetUnionVariants()
+            => (schema.OneOf ?? []).Concat(schema.AnyOf ?? [])
+                                   .Where(x => x.Type != JsonSchemaType.Null)
+                                   .ToList();
+
+        /// <summary>
+        /// Returns the only variant of a <c>oneOf</c>/<c>anyOf</c> that is a <c>$ref</c> or a primitive type, an idiom for a
+        /// nullable or documented value (e.g. <c>anyOf: [{type: string}, {type: 'null'}]</c>) that is best treated as the variant itself.
+        /// </summary>
+        /// <returns>The variant; <c>null</c> if the <paramref name="schema"/> is not such a union.</returns>
+        public IOpenApiSchema? GetSingleUnionVariant()
+        {
+            if (schema.Properties is {Count: > 0} || schema.AllOf is {Count: > 0}) return null;
+
+            var variants = schema.GetUnionVariants();
+            if (variants.Count != 1) return null;
+
+            var variant = variants[0];
+            if (variant.GetReferenceId() is {Length: > 0}) return variant;
+
+            // A primitive only stands in for the union if the union does not constrain the type itself (e.g. type: string, oneOf: [{format: date}, ...])
+            bool hasOwnType = schema.Type is {} type && (type & ~JsonSchemaType.Null) != 0;
+            return !hasOwnType && variant.GetTypeIdentifier() is "string" or "integer" or "number" or "boolean" or "array"
+                ? variant
+                : null;
+        }
+
+        /// <summary>
+        /// Indicates whether the <paramref name="schema"/>, as a <c>oneOf</c>/<c>anyOf</c> variant, can contribute properties to a merged object type.
+        /// </summary>
+        public bool IsObjectVariant()
+            => schema.GetTypeIdentifier() switch
+            {
+                "object" => true,
+                null => schema.Type is null or JsonSchemaType.Null
+                     && (schema.Properties is {Count: > 0} || schema.AllOf is {Count: > 0} || schema.GetUnionVariants().Count != 0),
+                _ => false
+            };
+
+        /// <summary>
+        /// Indicates whether the <paramref name="schema"/> is a <c>oneOf</c>/<c>anyOf</c> of multiple values that cannot be merged into an
+        /// object type, e.g. <c>oneOf: [{type: string}, {type: integer}]</c>, and is therefore best represented as an untyped JSON value.
+        /// </summary>
+        public bool IsScalarUnion()
+            => schema.Type is null or JsonSchemaType.Null
+            && schema.Properties is not {Count: > 0}
+            && schema.AllOf is not {Count: > 0}
+            && schema.GetUnionVariants() is {Count: > 0} variants
+            && schema.GetSingleUnionVariant() == null
+            && !variants.Any(x => x.IsObjectVariant());
+
+        /// <summary>
+        /// Returns the only entry of an inline <c>allOf</c> with a single <c>$ref</c> and nothing else, an idiom for a
+        /// documented reference that is best treated as the reference itself.
+        /// </summary>
+        /// <returns>The reference; <c>null</c> if the <paramref name="schema"/> is not such a composition.</returns>
+        public IOpenApiSchema? GetAllOfReference()
+        {
+            if (schema is OpenApiSchemaReference || schema.Properties is {Count: > 0} || schema.GetUnionVariants().Count != 0) return null;
+
+            return schema.AllOf is {Count: 1} allOf && allOf[0].GetReferenceId() is {Length: > 0}
+                ? allOf[0]
+                : null;
+        }
+
+        /// <summary>
+        /// Returns the schema wrapped by a single-variant <c>oneOf</c>/<c>anyOf</c> (see <see cref="GetSingleUnionVariant"/>)
+        /// or single-<c>$ref</c> <c>allOf</c> (see <see cref="GetAllOfReference"/>).
+        /// </summary>
+        /// <returns>The wrapped schema; <c>null</c> if the <paramref name="schema"/> does not just wrap another one.</returns>
+        public IOpenApiSchema? GetWrappedSchema()
+            => schema.GetSingleUnionVariant() ?? schema.GetAllOfReference();
+
+        /// <summary>
+        /// Returns the schema wrapped by the <paramref name="schema"/> (see <see cref="GetWrappedSchema"/>) if it is defined inline,
+        /// e.g. the enum in <c>anyOf: [{type: string, enum: [a, b]}, {type: 'null'}]</c>, which may need a type generated for it.
+        /// </summary>
+        /// <returns>The wrapped schema; <c>null</c> if the <paramref name="schema"/> does not wrap another one or wraps a reference.</returns>
+        public IOpenApiSchema? GetInlineWrappedSchema()
+            => schema.GetWrappedSchema() is {} wrapped && wrapped.GetReferenceId() == null ? wrapped : null;
+
+        /// <summary>
+        /// Indicates whether the <paramref name="schema"/> is an object-typed <c>oneOf</c>/<c>anyOf</c> with at least one object variant,
+        /// whose variants have to be merged into a type of their own (see <see cref="SchemaUnion"/>), rather than one that wraps a single variant.
+        /// </summary>
+        public bool IsUnion()
+            => schema.GetTypeIdentifier() is null or "object"
+            && schema.GetUnionVariants() is {Count: > 0} variants
+            && variants.Any(x => x.IsObjectVariant())
+            && schema.GetSingleUnionVariant() == null;
+
+        /// <summary>
+        /// Indicates whether the <paramref name="schema"/> is a union (see <see cref="IsUnion"/>) defined inline rather than referenced from a component.
+        /// </summary>
+        public bool IsInlineUnion()
+            => schema is not OpenApiSchemaReference && schema.IsUnion();
 
         /// <summary>
         /// Re-creates a reference so that it resolves against <paramref name="document"/>. Schemas that are not references are returned as is.

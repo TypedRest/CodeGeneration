@@ -21,6 +21,6 @@ public class CSharpClientGenerator : IClientGenerator
 
     /// <inheritdoc/>
     public IEnumerable<IGeneratedFile> Generate(OpenApiDocument document, ClientGenerationOptions options, IGenerationLog? log = null)
-        => document.GenerateTypedRest(options as GenerationOptions ?? new GenerationOptions(options))
+        => document.GenerateTypedRest(options as GenerationOptions ?? new GenerationOptions(options), log: log)
                    .Select(type => (IGeneratedFile)new CSharpGeneratedFile(type));
 }

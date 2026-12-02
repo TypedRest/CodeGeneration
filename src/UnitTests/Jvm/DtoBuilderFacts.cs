@@ -1,0 +1,68 @@
+using TypedRest.CodeGeneration.Jvm.Dtos;
+using TypedRest.CodeGeneration.Jvm.Model;
+using TypedRest.CodeGeneration.Kotlin;
+
+namespace TypedRest.CodeGeneration.Jvm;
+
+public class DtoBuilderFacts
+{
+    [Fact]
+    public void KotlinxUnionConflictsUseJsonElement()
+    {
+        var schema = new OpenApiSchema
+        {
+            OneOf =
+            [
+                Variant(JsonSchemaType.String),
+                Variant(JsonSchemaType.Integer)
+            ]
+        };
+        var generated = new DtoGenerator(new KotlinGenerationOptions("MyService").NamingStrategy())
+            .Generate(new Dictionary<string, IOpenApiSchema> {["conflict"] = schema})
+            .OfType<JvmDto>()
+            .Single();
+
+        generated.Properties.Single().Type.Name.Should().Be("JsonElement");
+    }
+
+    [Fact]
+    public void FlattensUnionsOfReferencedAllOfSources()
+    {
+        var doc = new OpenApiDocument
+        {
+            Components = new OpenApiComponents
+            {
+                Schemas = new Dictionary<string, IOpenApiSchema>
+                {
+                    ["pair"] = new OpenApiSchema
+                    {
+                        OneOf = [Variant(JsonSchemaType.String), new OpenApiSchema {Type = JsonSchemaType.Object, Properties = new Dictionary<string, IOpenApiSchema> {["other"] = new OpenApiSchema {Type = JsonSchemaType.Boolean}}}]
+                    }
+                }
+            }
+        };
+        doc.RegisterComponents();
+        var derived = new OpenApiSchema
+        {
+            AllOf =
+            [
+                new OpenApiSchemaReference("pair", doc),
+                new OpenApiSchema {Type = JsonSchemaType.Object, Properties = new Dictionary<string, IOpenApiSchema> {["own"] = new OpenApiSchema {Type = JsonSchemaType.Integer}}}
+            ]
+        };
+
+        var generated = new DtoGenerator(new KotlinGenerationOptions("MyService").NamingStrategy())
+                       .Generate(new Dictionary<string, IOpenApiSchema> {["derived"] = derived})
+                       .OfType<JvmDto>()
+                       .Single();
+
+        generated.Properties.Select(x => x.WireName).Should().BeEquivalentTo("value", "other", "own");
+    }
+
+    private static OpenApiSchema Variant(JsonSchemaType type)
+        => new()
+        {
+            Type = JsonSchemaType.Object,
+            Properties = new Dictionary<string, IOpenApiSchema> {["value"] = new OpenApiSchema {Type = type}}
+        };
+}

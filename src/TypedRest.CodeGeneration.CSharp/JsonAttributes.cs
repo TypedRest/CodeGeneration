@@ -55,6 +55,11 @@ public abstract class JsonAttributes
     public abstract CSharpIdentifier UntypedObject { get; }
 
     /// <summary>
+    /// The serializer's JSON value type, used for properties with conflicting union alternatives.
+    /// </summary>
+    public virtual CSharpIdentifier UntypedValue => UntypedObject;
+
+    /// <summary>
     /// Carries the wire name of a property whose C# name differs from it.
     /// </summary>
     public abstract CSharpAttribute PropertyName(string name);
@@ -84,6 +89,9 @@ public sealed class NewtonsoftAttributes : JsonAttributes
 
     /// <inheritdoc/>
     public override CSharpIdentifier UntypedObject => new("Newtonsoft.Json.Linq", "JObject");
+
+    /// <inheritdoc/>
+    public override CSharpIdentifier UntypedValue => new("Newtonsoft.Json.Linq", "JToken");
 
     /// <inheritdoc/>
     public override CSharpAttribute PropertyName(string name)
@@ -121,6 +129,9 @@ public sealed class SystemTextJsonAttributes : JsonAttributes
     /// unlike <c>JsonElement</c>, a reference type, so it keeps the nullability handling of the <c>JObject</c> fallback.
     /// </remarks>
     public override CSharpIdentifier UntypedObject => new("System.Text.Json.Nodes", "JsonObject");
+
+    /// <inheritdoc/>
+    public override CSharpIdentifier UntypedValue => new("System.Text.Json.Nodes", "JsonNode");
 
     /// <inheritdoc/>
     public override CSharpAttribute PropertyName(string name)

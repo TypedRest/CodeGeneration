@@ -189,6 +189,88 @@ public class NamingStrategyFacts
     }
 
     [Fact]
+    public void TypeForSingleReferenceAllOf()
+    {
+        _namingStrategy
+           .TypeFor(new OpenApiSchema {AllOf = [new OpenApiSchemaReference("myType")], Description = "Documented."})
+           .Should().BeEquivalentTo(_namingStrategy.DtoType("myType"));
+    }
+
+    [Fact]
+    public void TypeForEnumReference()
+    {
+        var (_, reference) = EnumReference();
+        _namingStrategy
+           .TypeFor(reference)
+           .Should().BeEquivalentTo(_namingStrategy.DtoType("myEnum"));
+    }
+
+    [Fact]
+    public void TypeForNullableEnumReferenceWithoutNullableReferenceTypes()
+    {
+        // Enums are value types, so they stay nullable even without nullable reference types
+        var (_, reference) = EnumReference();
+        _namingStrategy
+           .TypeFor(new OpenApiSchema {OneOf = [reference, new OpenApiSchema {Type = JsonSchemaType.Null}]}, nullableReferenceTypes: false)
+           .Should().BeEquivalentTo(_namingStrategy.DtoType("myEnum").ToNullable());
+    }
+
+    [Fact]
+    public void TypeForNullableAnyJsonValue()
+    {
+        _namingStrategy
+           .TypeFor(new OpenApiSchema {Type = OpenApiSchemaExtensions.AnyJsonType | JsonSchemaType.Null})
+           .Should().BeEquivalentTo(new CSharpIdentifier("Newtonsoft.Json.Linq", "JToken").ToNullable());
+    }
+
+    [Fact]
+    public void TypeForNullableAnyJsonValueWithoutNullableReferenceTypes()
+    {
+        _namingStrategy
+           .TypeFor(new OpenApiSchema {Type = OpenApiSchemaExtensions.AnyJsonType | JsonSchemaType.Null}, nullableReferenceTypes: false)
+           .Should().BeEquivalentTo(new CSharpIdentifier("Newtonsoft.Json.Linq", "JToken"));
+    }
+
+    [Fact]
+    public void TypeForNumberEnumReferenceKeepsPrimitiveType()
+    {
+        // Only string and integer enums get types of their own
+        var doc = new OpenApiDocument {Components = new OpenApiComponents {Schemas = new Dictionary<string, IOpenApiSchema>()}};
+        doc.AddComponent("ratio", new OpenApiSchema {Type = JsonSchemaType.Number, Enum = new List<JsonNode> {0.5, 1.0}});
+        doc.AddComponent("flag", new OpenApiSchema {Type = JsonSchemaType.Boolean, Enum = new List<JsonNode> {true}});
+
+        _namingStrategy.TypeFor(new OpenApiSchemaReference("ratio", doc)).Should().BeEquivalentTo(CSharpIdentifier.Double);
+        _namingStrategy.TypeFor(new OpenApiSchemaReference("flag", doc)).Should().BeEquivalentTo(CSharpIdentifier.Bool);
+    }
+
+    [Fact]
+    public void TypeForNullableInlineEnum()
+    {
+        // Without a DTO type to refer to, the enum falls back to its primitive type rather than an untyped value
+        _namingStrategy
+           .TypeFor(new OpenApiSchema {AnyOf = [new OpenApiSchema {Type = JsonSchemaType.String, Enum = new List<JsonNode> {"a"}}, new OpenApiSchema {Type = JsonSchemaType.Null}]})
+           .Should().BeEquivalentTo(CSharpIdentifier.String.ToNullable());
+    }
+
+    [Theory]
+    [InlineData("Newtonsoft.Json.Linq", "JObject", "Newtonsoft.Json.Linq", "JToken")]
+    [InlineData("System.Text.Json.Nodes", "JsonObject", "System.Text.Json.Nodes", "JsonNode")]
+    [InlineData("MyNamespace", "MyObject", null, "object")]
+    public void UntypedValueMatchesUntypedObjectSerializer(string objectNamespace, string objectName, string? valueNamespace, string valueName)
+    {
+        new NamingStrategy("MyService", "MyNamespace", "MyNamespace", new CSharpIdentifier(objectNamespace, objectName))
+           .TypeFor(new OpenApiSchema {OneOf = [new OpenApiSchema {Type = JsonSchemaType.String}, new OpenApiSchema {Type = JsonSchemaType.Integer}]})
+           .Should().BeEquivalentTo(new CSharpIdentifier(valueNamespace, valueName));
+    }
+
+    private static (OpenApiDocument, OpenApiSchemaReference) EnumReference()
+    {
+        var doc = new OpenApiDocument {Components = new OpenApiComponents {Schemas = new Dictionary<string, IOpenApiSchema>()}};
+        doc.AddComponent("myEnum", new OpenApiSchema {Type = JsonSchemaType.String, Enum = new List<JsonNode> {"a", "b"}});
+        return (doc, new OpenApiSchemaReference("myEnum", doc));
+    }
+
+    [Fact]
     public void TypeForUntypedObjectDefaultsToJObject()
     {
         _namingStrategy

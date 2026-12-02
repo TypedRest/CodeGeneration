@@ -60,6 +60,8 @@ DTOs become `data class`es, and schemas with an `enum` become `enum class`es. A 
 
 A `$ref` inside `allOf` is flattened into the type rather than becoming a base class. Every property is still present; only the inheritance relationship is lost.
 
+A `oneOf` or `anyOf` becomes a single type holding the properties of every variant. See [Schema composition](https://typedrest.net/code-generation/#schema-composition) for the details and the warnings this can report.
+
 ## Serializers
 
 `Serializer` picks which annotations carry the wire names, and which type represents schemas without usable type information (e.g. `type: object` with no properties):

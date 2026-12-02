@@ -12,7 +12,8 @@ namespace TypedRest.CodeGeneration.TypeScript;
 /// <param name="endpointDirectory">The directory the endpoint modules live in, relative to the output directory.</param>
 /// <param name="dtoDirectory">The directory the DTO modules live in, relative to the output directory.</param>
 /// <param name="untypedFallback">The type to use for schemas that carry no usable type information.</param>
-public class NamingStrategy(string serviceName, string endpointDirectory, string dtoDirectory, TsIdentifier? untypedFallback = null) : INamingStrategy
+/// <param name="untypedValueFallback">The type to use when a union property accepts multiple JSON types.</param>
+public class NamingStrategy(string serviceName, string endpointDirectory, string dtoDirectory, TsIdentifier? untypedFallback = null, TsIdentifier? untypedValueFallback = null) : INamingStrategy
 {
     /// <summary>The service name to use for the entry endpoint.</summary>
     protected readonly string ServiceName = serviceName;
@@ -25,6 +26,7 @@ public class NamingStrategy(string serviceName, string endpointDirectory, string
 
     /// <summary>The type to use for schemas that carry no usable type information.</summary>
     protected readonly TsIdentifier UntypedFallback = untypedFallback ?? TsIdentifier.Unknown;
+    protected readonly TsIdentifier UntypedValueFallback = untypedValueFallback ?? TsIdentifier.Unknown;
 
     /// <inheritdoc/>
     public virtual string Property(string key)
@@ -62,8 +64,17 @@ public class NamingStrategy(string serviceName, string endpointDirectory, string
     /// </remarks>
     public virtual TsIdentifier TypeFor(IOpenApiSchema? schema)
     {
+        // A oneOf/anyOf with a single $ref or primitive variant, or an allOf with a single $ref, is just that schema, made nullable or documented
+        if (schema?.GetWrappedSchema() is {} reference)
+        {
+            var referenceType = TypeFor(reference);
+            return schema.IsNullable() ? referenceType.ToNullable() : referenceType;
+        }
+
         var type = schema.GetTypeIdentifier() switch
         {
+            _ when schema.IsAnyJsonType() || (schema != null && schema.IsScalarUnion()) => UntypedValueFallback,
+            _ when schema.IsEnumReference() => DtoType(schema.GetReferenceId()!),
             "string" => TsIdentifier.String,
             "integer" => TsIdentifier.Number,
             "number" => TsIdentifier.Number,
