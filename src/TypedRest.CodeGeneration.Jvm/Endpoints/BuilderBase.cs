@@ -168,7 +168,7 @@ public abstract class BuilderBase<TEndpoint> : IBuilder<TEndpoint>
     /// <summary>
     /// Returns the constructor arguments beyond the referrer and the relative URI.
     /// </summary>
-    /// <remarks>Most JVM endpoints take a <c>Class&lt;T&gt;</c> for the entity they deserialize.</remarks>
+    /// <remarks>Most JVM endpoints take a <see cref="JvmTypeLiteral"/> for the entity they deserialize.</remarks>
     protected virtual IEnumerable<JvmExpression> ExtraArguments(TEndpoint endpoint, IEndpointGenerator generator)
         => [];
 }
