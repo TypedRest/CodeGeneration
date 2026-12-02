@@ -1,3 +1,4 @@
+﻿using TypedRest.CodeGeneration.Endpoints;
 using TypedRest.CodeGeneration.Generation;
 using TypedRest.CodeGeneration.Patterns;
 using TypedRest.CodeGeneration.TypeScript.Dtos;
@@ -33,7 +34,7 @@ public static class OpenApiDocumentExtensions
             // Endpoints and DTOs may share an output directory, so they have to agree on the names they hand out
             var typeNames = new TypeNameRegistry();
 
-            var types = doc.GenerateTypedRestTypeScriptEndpoints(naming, options.Modules(), log, patterns, builders, typeNames).ToList();
+            var types = doc.GenerateTypedRestTypeScriptEndpoints(naming, options.Modules(), log, patterns, builders, typeNames, nameInlineSchemas: options.GenerateDtos).ToList();
             if (options.GenerateDtos)
                 types.AddRange(doc.GenerateTypeScriptDtos(naming, typeNames, log));
 
@@ -43,7 +44,8 @@ public static class OpenApiDocumentExtensions
         /// <summary>
         /// Generates the types of a TypeScript TypedRest client for <paramref name="doc"/>, without the DTOs.
         /// </summary>
-        public IEnumerable<ITsType> GenerateTypedRestTypeScriptEndpoints(INamingStrategy naming, Modules? modules = null, IGenerationLog? log = null, PatternRegistry? patterns = null, BuilderRegistry? builders = null, TypeNameRegistry? typeNames = null)
+        /// <remarks>Set <c>nameInlineSchemas</c> to give inline request and response schemas names and add them to the document's components (see <see cref="InlineSchemas"/>), so that they refer to the DTOs <see cref="GenerateTypeScriptDtos"/> generates rather than an untyped object.</remarks>
+        public IEnumerable<ITsType> GenerateTypedRestTypeScriptEndpoints(INamingStrategy naming, Modules? modules = null, IGenerationLog? log = null, PatternRegistry? patterns = null, BuilderRegistry? builders = null, TypeNameRegistry? typeNames = null, bool nameInlineSchemas = false)
         {
             var generator = new EndpointGenerator(naming, builders ?? BuilderRegistry.Default, typeNames)
             {
@@ -51,6 +53,7 @@ public static class OpenApiDocumentExtensions
                 Log = log ?? NullGenerationLog.Instance
             };
             var entryEndpoint = doc.GetTypedRest() ?? doc.MatchTypedRestPatterns(patterns);
+            if (nameInlineSchemas) doc.NameInlineSchemas(entryEndpoint);
             return generator.Generate(entryEndpoint);
         }
 

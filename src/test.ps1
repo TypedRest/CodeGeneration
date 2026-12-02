@@ -38,12 +38,14 @@ Run-DotNet $cli generate -l java -f UnitTests\sample-v3.yml -o SmokeTest.Jvm\gen
 Run-DotNet $cli generate -l java -f UnitTests\sample-nested.yml -o SmokeTest.Jvm\generated\java -s NestedSample -n net.typedrest.smoketest.nested.java --generate-dtos
 Run-DotNet $cli generate -l java -f UnitTests\sample-nested.yml -o SmokeTest.Jvm\generated\java -s NestedSample -n net.typedrest.smoketest.interfaces.nested.java --generate-dtos --generate-interfaces
 Run-DotNet $cli generate -l java -f UnitTests\sample-untyped.yml -o SmokeTest.Jvm\generated\java -s UntypedSample -n net.typedrest.smoketest.untyped.java --generate-dtos
+Run-DotNet $cli generate -l java -f UnitTests\sample-inline.yml -o SmokeTest.Jvm\generated\java -s InlineSample -n net.typedrest.smoketest.inline.java --generate-dtos
 Run-DotNet $cli generate -l kotlin -f UnitTests\sample-v3.yml -o SmokeTest.Jvm\generated\kotlin -s Sample -n net.typedrest.smoketest.kotlin --generate-dtos
 Run-DotNet $cli generate -l kotlin -f UnitTests\sample-v3.yml -o SmokeTest.Jvm\generated\kotlin -s Sample -n net.typedrest.smoketest.interfaces.kotlin --generate-dtos --generate-interfaces
 Run-DotNet $cli generate -l kotlin -f UnitTests\sample-nested.yml -o SmokeTest.Jvm\generated\kotlin -s NestedSample -n net.typedrest.smoketest.nested.kotlin --generate-dtos
 Run-DotNet $cli generate -l kotlin -f UnitTests\sample-nested.yml -o SmokeTest.Jvm\generated\kotlin -s NestedSample -n net.typedrest.smoketest.interfaces.nested.kotlin --generate-dtos --generate-interfaces
 Run-DotNet $cli generate -l kotlin -f UnitTests\sample-untyped.yml -o SmokeTest.Jvm\generated\kotlin -s UntypedSample -n net.typedrest.smoketest.untyped.kotlin --generate-dtos
 Run-DotNet $cli generate -l kotlin -f UnitTests\sample-untyped.yml -o SmokeTest.Jvm\generated\kotlin -s UntypedSample -n net.typedrest.smoketest.untyped.kotlin.jackson --generate-dtos --serializer jackson
+Run-DotNet $cli generate -l kotlin -f UnitTests\sample-inline.yml -o SmokeTest.Jvm\generated\kotlin -s InlineSample -n net.typedrest.smoketest.inline.kotlin --generate-dtos
 pushd SmokeTest.Jvm
 Run-Gradle --quiet --no-daemon compileKotlin compileJava
 popd
@@ -53,6 +55,7 @@ if (Test-Path SmokeTest.TypeScript\generated) {Remove-Item SmokeTest.TypeScript\
 Run-DotNet $cli generate -l typescript -f UnitTests\sample-v3.yml -o SmokeTest.TypeScript\generated\sample -s Sample --generate-dtos
 Run-DotNet $cli generate -l typescript -f UnitTests\sample-nested.yml -o SmokeTest.TypeScript\generated\nested-sample -s NestedSample --generate-dtos
 Run-DotNet $cli generate -l typescript -f UnitTests\sample-untyped.yml -o SmokeTest.TypeScript\generated\untyped-sample -s UntypedSample --generate-dtos
+Run-DotNet $cli generate -l typescript -f UnitTests\sample-inline.yml -o SmokeTest.TypeScript\generated\inline-sample -s InlineSample --generate-dtos
 Run-DotNet $cli generate -l typescript -f UnitTests\sample-reactive.yml -o SmokeTest.TypeScript\generated\reactive-sample -s ReactiveSample --generate-dtos
 pushd SmokeTest.TypeScript
 Run-Npm ci

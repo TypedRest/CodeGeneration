@@ -38,6 +38,7 @@
   <ItemGroup>
     <TypedRestOpenApi Include="..\UnitTests\sample-v3.yml" ServiceName="Sample" Namespace="SmokeTest.CSharp.Client" />
     <TypedRestOpenApi Include="..\UnitTests\sample-nested.yml" ServiceName="Nested" Namespace="SmokeTest.CSharp.NestedClient" Serializer="system-text-json" />
+    <TypedRestOpenApi Include="..\UnitTests\sample-inline.yml" ServiceName="Inline" Namespace="SmokeTest.CSharp.InlineClient" />
     <TypedRestOpenApi Include="..\UnitTests\sample-untyped.yml" ServiceName="Untyped" Namespace="SmokeTest.CSharp.UntypedClient" Serializer="system-text-json" />
   </ItemGroup>
 

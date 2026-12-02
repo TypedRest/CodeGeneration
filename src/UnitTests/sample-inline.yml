@@ -1,0 +1,117 @@
+openapi: 3.0.4
+info:
+  title: Inline Service
+  version: 1.0.0
+# Request and response bodies defined inline rather than as components, as is common in vendor specs.
+# They get names derived from their endpoints, and the inline schemas nested in them are named after those.
+paths:
+  /contacts:
+    get:
+      responses:
+        '200':
+          description: Collection of contacts.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Contact'
+  /contacts/{id}:
+    get:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A specific contact.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+  /contacts/{id}/invite:
+    post:
+      description: Invites a contact to share their address book.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              required:
+                - message
+              type: object
+              properties:
+                message:
+                  type: string
+                delivery:
+                  type: object
+                  properties:
+                    channel:
+                      type: string
+                      enum:
+                        - email
+                        - sms
+      responses:
+        '200':
+          description: The invitation.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  attempts:
+                    type: integer
+                  status:
+                    type: string
+                    enum:
+                      - sent
+                      - bounced
+  /duplicates:
+    post:
+      description: Finds contacts that are possible duplicates.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                threshold:
+                  type: integer
+      responses:
+        '200':
+          description: The possible duplicates.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  matches:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        similarity:
+                          type: integer
+components:
+  schemas:
+    Contact:
+      required:
+        - firstName
+        - lastName
+      type: object
+      properties:
+        id:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
