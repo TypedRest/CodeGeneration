@@ -69,7 +69,15 @@ public sealed class KotlinWriter(JvmSerializer serializer, bool entryConstructor
             yield return JvmIdentifier.Uri;
             if (serializer.RuntimeSerializer is {} runtimeSerializer) yield return runtimeSerializer;
         }
+
+        if (type is JvmEndpointClass endpoint && endpoint.GetExpressions().OfType<JvmTypeLiteral>().Any(x => x.IsGeneric))
+            yield return JavaTypeOf;
     }
+
+    /// <summary>
+    /// The TypedRest helper returning the <c>java.lang.reflect.Type</c> of a reified type, type arguments included.
+    /// </summary>
+    private static readonly JvmIdentifier JavaTypeOf = new(JvmPackage.External("net.typedrest"), "javaTypeOf");
 
     /// <summary>
     /// Returns every annotation on a type, including the ones its members carry.
@@ -323,10 +331,12 @@ public sealed class KotlinWriter(JvmSerializer serializer, bool entryConstructor
             JvmLiteral literal => JvmSyntax.Quote(literal.Value, escapeDollar: true),
             JvmUriLiteral uri => $"URI({JvmSyntax.Quote(uri.Value, escapeDollar: true)})",
 
-            JvmClassLiteral classLiteral => $"{TypeExpression(classLiteral.Type.ToNonNullable())}::class.java",
+            // A generic type has no class literal of its own; List<Contact>::class.java does not compile
+            JvmTypeLiteral {IsGeneric: true} typeLiteral => $"{JavaTypeOf.Name}<{TypeExpression(typeLiteral.Type.ToNonNullable())}>()",
+            JvmTypeLiteral typeLiteral => $"{TypeExpression(typeLiteral.Type.ToNonNullable())}::class.java",
 
             JvmElementFactory factory =>
-                $"{{ {JvmElementFactory.ReferrerParameter}, {JvmElementFactory.RelativeUriParameter} -> {Expression(factory.Body)} }}",
+                $"{{ {factory.Referrer}, {factory.RelativeUri} -> {Expression(factory.Body)} }}",
 
             JvmNew creation => WriteCreation(creation),
 
@@ -338,7 +348,9 @@ public sealed class KotlinWriter(JvmSerializer serializer, bool entryConstructor
     /// </summary>
     private string WriteCreation(JvmNew creation)
     {
-        string type = creation.Type.Name;
+        string type = creation.RequiresTypeArguments
+            ? TypeExpression(creation.Type.ToNonNullable())
+            : creation.Type.Name;
 
         var arguments = creation.Arguments;
         if (arguments.Count != 0 && arguments[arguments.Count - 1] is JvmElementFactory trailing)

@@ -78,6 +78,14 @@ public sealed class JvmEndpointClass(JvmIdentifier identifier) : IJvmType
 
         foreach (var package in Children.SelectMany(x => x.GetImports())) yield return package;
     }
+
+    /// <summary>
+    /// Returns every expression in the class, at any depth: the base constructor arguments and the child initializers.
+    /// </summary>
+    public IEnumerable<JvmExpression> GetExpressions()
+        => (Constructor?.BaseArguments ?? [])
+          .Concat(Children.Select(x => x.Value))
+          .SelectMany(x => x.SelfAndDescendants());
 }
 
 /// <summary>

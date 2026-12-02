@@ -48,7 +48,7 @@ public class ElementBuilder : BuilderBase<ElementEndpoint>
 
     /// <inheritdoc/>
     protected override IEnumerable<JvmExpression> ExtraArguments(ElementEndpoint endpoint, IEndpointGenerator generator)
-        => [new JvmClassLiteral(generator.Naming.TypeFor(endpoint.Schema))];
+        => [new JvmTypeLiteral(generator.Naming.TypeFor(endpoint.Schema))];
 
     internal static JvmIdentifier ElementEndpointType(IOpenApiSchema? schema, IEndpointGenerator generator)
         => Packages.Implementation(Packages.Generic, "ElementEndpoint")
@@ -70,7 +70,7 @@ public class IndexerBuilder : BuilderBase<IndexerEndpoint>
         return (
             Packages.Implementation(Packages.Generic, "IndexerEndpoint").WithTypeArguments(child.Type),
             types,
-            [ElementFactory(child.ImplementationType)]);
+            [ElementFactory(child)]);
     }
 
     /// <inheritdoc/>
@@ -80,16 +80,29 @@ public class IndexerBuilder : BuilderBase<IndexerEndpoint>
     /// <summary>
     /// Builds the factory the indexer and collection endpoints use to create an endpoint per element.
     /// </summary>
-    internal static JvmExpression ElementFactory(JvmIdentifier elementType)
-        => new JvmElementFactory(
-            new JvmNew(elementType)
-            {
-                Arguments =
-                {
-                    new JvmName(JvmElementFactory.ReferrerParameter),
-                    new JvmName(JvmElementFactory.RelativeUriParameter)
-                }
-            });
+    /// <param name="element">The element endpoint, as generated in an element position (without a URI of its own).</param>
+    /// <remarks>
+    /// Reuses the element's own creation, handing it the factory's referrer and URI. That keeps any further
+    /// arguments, such as the entity type a TypedRest class takes where no class was generated for the element.
+    /// </remarks>
+    internal static JvmExpression ElementFactory(JvmChildEndpoint element)
+    {
+        if (element.Value is not JvmNew creation)
+            throw new InvalidOperationException($"Element endpoint {element.Name} is not created by a constructor call.");
+
+        // The element may take a factory of its own (e.g. an indexer of indexers), whose parameters this one must not shadow
+        int level = JvmElementFactory.LevelFor(creation.Arguments);
+
+        var body = new JvmNew(creation.Type);
+        body.Arguments.AddRange(creation.Arguments.Select(x => x switch
+        {
+            JvmThis => new JvmName(JvmElementFactory.ReferrerFor(level)),
+            // An endpoint without a URI of its own takes it as a parameter by this name (see BuilderBase.RelativeUri)
+            JvmName {Name: "relativeUri"} => new JvmName(JvmElementFactory.RelativeUriFor(level)),
+            _ => x
+        }));
+        return new JvmElementFactory(body, level);
+    }
 }
 
 /// <summary>
@@ -103,10 +116,10 @@ public abstract class CollectionBuilderBase<TEndpoint> : BuilderBase<TEndpoint>
     protected override (JvmIdentifier baseType, IEnumerable<IJvmType> types, IEnumerable<JvmExpression> extraArguments) GetBase(string key, TEndpoint endpoint, IEndpointGenerator generator)
     {
         var entity = generator.Naming.TypeFor(endpoint.Schema ?? throw new InvalidOperationException($"Missing schema for {endpoint}."));
-        var entityClass = new JvmClassLiteral(entity);
+        var entityType = new JvmTypeLiteral(entity);
 
         if (endpoint.Element == null)
-            return (CollectionType(entity), [], [entityClass]);
+            return (CollectionType(entity), [], [entityType]);
 
         endpoint.Element.Schema ??= endpoint.Schema;
 
@@ -123,12 +136,12 @@ public abstract class CollectionBuilderBase<TEndpoint> : BuilderBase<TEndpoint>
 
         // A plain element endpoint needs no class of its own; the specialized collection endpoint creates it
         if (IsPlainElementEndpoint(elementType, entity))
-            return (CollectionType(entity), types, [entityClass]);
+            return (CollectionType(entity), types, [entityType]);
 
         return (
             GenericCollectionType(entity, elementType),
             types,
-            [entityClass, IndexerBuilder.ElementFactory(child.ImplementationType)]);
+            [entityType, IndexerBuilder.ElementFactory(child)]);
     }
 
     /// <inheritdoc/>
@@ -212,7 +225,7 @@ public class ProducerBuilder : BuilderBase<ProducerEndpoint>
 
     /// <inheritdoc/>
     protected override IEnumerable<JvmExpression> ExtraArguments(ProducerEndpoint endpoint, IEndpointGenerator generator)
-        => [new JvmClassLiteral(generator.Naming.TypeFor(endpoint.Schema))];
+        => [new JvmTypeLiteral(generator.Naming.TypeFor(endpoint.Schema))];
 }
 
 /// <summary>
@@ -227,7 +240,7 @@ public class ConsumerBuilder : BuilderBase<ConsumerEndpoint>
 
     /// <inheritdoc/>
     protected override IEnumerable<JvmExpression> ExtraArguments(ConsumerEndpoint endpoint, IEndpointGenerator generator)
-        => [new JvmClassLiteral(generator.Naming.TypeFor(endpoint.Schema))];
+        => [new JvmTypeLiteral(generator.Naming.TypeFor(endpoint.Schema))];
 }
 
 /// <summary>
@@ -246,8 +259,8 @@ public class FunctionBuilder : BuilderBase<FunctionEndpoint>
     protected override IEnumerable<JvmExpression> ExtraArguments(FunctionEndpoint endpoint, IEndpointGenerator generator)
         =>
         [
-            new JvmClassLiteral(generator.Naming.TypeFor(endpoint.RequestSchema)),
-            new JvmClassLiteral(generator.Naming.TypeFor(endpoint.ResponseSchema))
+            new JvmTypeLiteral(generator.Naming.TypeFor(endpoint.RequestSchema)),
+            new JvmTypeLiteral(generator.Naming.TypeFor(endpoint.ResponseSchema))
         ];
 }
 
@@ -287,7 +300,7 @@ public class PollingBuilder : BuilderBase<PollingEndpoint>
 
     /// <inheritdoc/>
     protected override IEnumerable<JvmExpression> ExtraArguments(PollingEndpoint endpoint, IEndpointGenerator generator)
-        => [new JvmClassLiteral(generator.Naming.TypeFor(endpoint.Schema))];
+        => [new JvmTypeLiteral(generator.Naming.TypeFor(endpoint.Schema))];
 }
 
 /// <summary>
@@ -303,7 +316,7 @@ public class StreamingBuilder : BuilderBase<StreamingEndpoint>
     /// <inheritdoc/>
     protected override IEnumerable<JvmExpression> ExtraArguments(StreamingEndpoint endpoint, IEndpointGenerator generator)
     {
-        yield return new JvmClassLiteral(generator.Naming.TypeFor(endpoint.Schema));
+        yield return new JvmTypeLiteral(generator.Naming.TypeFor(endpoint.Schema));
 
         // The separator defaults to "\n", so it is only worth passing when the document asks for another one
         if (endpoint.Separator is {Length: > 0} separator && separator != "\n")
@@ -324,7 +337,7 @@ public class SseStreamingBuilder : BuilderBase<SseStreamingEndpoint>
     /// <inheritdoc/>
     protected override IEnumerable<JvmExpression> ExtraArguments(SseStreamingEndpoint endpoint, IEndpointGenerator generator)
     {
-        yield return new JvmClassLiteral(generator.Naming.TypeFor(endpoint.Schema));
+        yield return new JvmTypeLiteral(generator.Naming.TypeFor(endpoint.Schema));
 
         if (endpoint.EventType is {Length: > 0} eventType)
             yield return new JvmLiteral(eventType);
