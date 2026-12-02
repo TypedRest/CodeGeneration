@@ -57,6 +57,12 @@ public abstract class JvmSerializer
     public abstract string Artifact { get; }
 
     /// <summary>
+    /// The type to use for schemas that carry no usable type information.
+    /// </summary>
+    /// <remarks>Defaults to <c>Object</c>/<c>Any</c>, which reflection-based serializers map to plain maps and lists.</remarks>
+    public virtual JvmIdentifier UntypedObject => JvmIdentifier.Object;
+
+    /// <summary>
     /// Annotations that go on a generated DTO class itself.
     /// </summary>
     public virtual IEnumerable<JvmAnnotation> TypeAnnotations() => [];
@@ -98,6 +104,10 @@ public sealed class KotlinxSerializer : JvmSerializer
 
     /// <inheritdoc/>
     public override string Artifact => "net.typedrest:typedrest";
+
+    /// <inheritdoc/>
+    /// <remarks>kotlinx.serialization resolves serializers at compile time and has none for <c>Any</c>.</remarks>
+    public override JvmIdentifier UntypedObject => new(JvmPackage.External("kotlinx.serialization.json"), "JsonObject");
 
     /// <inheritdoc/>
     public override IEnumerable<JvmAnnotation> TypeAnnotations()

@@ -21,8 +21,13 @@ components:
           additionalProperties:
             type: object
           description: Free-form settings, grouped by section.
+        tags:
+          type: array
+          items:
+            type: string
+          description: Labels attached to the widget.
       description: A widget with free-form properties.
-# Schemas without properties have to map to the serializer's own JSON object type, or the DTOs break at runtime.
+# Schemas without properties have to map to a type the serializer can handle, or the DTOs break at compile time or runtime.
 x-typedrest:
   widgets:
     kind: collection

@@ -62,13 +62,13 @@ A `$ref` inside `allOf` is flattened into the type rather than becoming a base c
 
 ## Serializers
 
-`Serializer` picks which annotations carry the wire names:
+`Serializer` picks which annotations carry the wire names, and which type represents schemas without usable type information (e.g. `type: object` with no properties):
 
-| Value               | Type annotation                      | Property annotation | Artifact                                      |
-| ------------------- | ------------------------------------ | ------------------- | --------------------------------------------- |
-| `kotlinx` (default) | `@Serializable`                      | `@SerialName`       | `net.typedrest:typedrest`                     |
-| `jackson`           |                                      | `@JsonProperty`     | `net.typedrest:typedrest-serializers-jackson` |
-| `moshi`             | `@JsonClass(generateAdapter = true)` | `@Json(name = ...)` | `net.typedrest:typedrest-serializers-moshi`   |
+| Value               | Type annotation                      | Property annotation | Untyped object | Artifact                                      |
+| ------------------- | ------------------------------------ | ------------------- | -------------- | --------------------------------------------- |
+| `kotlinx` (default) | `@Serializable`                      | `@SerialName`       | `JsonObject`   | `net.typedrest:typedrest`                     |
+| `jackson`           |                                      | `@JsonProperty`     | `Any`          | `net.typedrest:typedrest-serializers-jackson` |
+| `moshi`             | `@JsonClass(generateAdapter = true)` | `@Json(name = ...)` | `Any`          | `net.typedrest:typedrest-serializers-moshi`   |
 
 kotlinx.serialization is the default of `EntryEndpoint` itself, so a client generated for it passes no serializer at all. The others are passed explicitly in the generated entry endpoint constructor.
 

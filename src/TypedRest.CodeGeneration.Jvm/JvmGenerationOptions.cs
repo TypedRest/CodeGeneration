@@ -30,9 +30,9 @@ public abstract class JvmGenerationOptions : ClientGenerationOptions
     public const string DefaultDtoSubPackage = "dtos";
 
     /// <summary>
-    /// The type to use for schemas that carry no usable type information.
+    /// The type to use for schemas that carry no usable type information, or <c>null</c> to use the one the serializer supports (see <see cref="JvmSerializer.UntypedObject"/>).
     /// </summary>
-    public JvmIdentifier UntypedFallback { get; set; } = JvmIdentifier.Object;
+    public JvmIdentifier? UntypedFallback { get; set; }
 
     /// <summary>
     /// The name of the serializer this target language uses when none is chosen.
@@ -62,10 +62,11 @@ public abstract class JvmGenerationOptions : ClientGenerationOptions
             : Combine(EndpointPackage, DefaultDtoSubPackage);
 
     /// <summary>
-    /// Builds a <see cref="Jvm.NamingStrategy"/> applying the package fallbacks.
+    /// Builds a <see cref="Jvm.NamingStrategy"/> applying the package fallbacks and the untyped fallback of the serializer.
     /// </summary>
+    /// <exception cref="ArgumentException">The serializer is not one of <see cref="ClientGenerationOptions.SupportedSerializers"/>.</exception>
     public NamingStrategy NamingStrategy()
-        => new(ServiceName, EndpointPackage, DtoPackage, UntypedFallback);
+        => new(ServiceName, EndpointPackage, DtoPackage, UntypedFallback ?? ResolveSerializer().UntypedObject);
 
     private static string Combine(string package, string subPackage)
         => package.Length == 0 ? subPackage : package + "." + subPackage;

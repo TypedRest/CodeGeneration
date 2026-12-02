@@ -48,7 +48,9 @@ public sealed class KotlinWriter(JvmSerializer serializer, bool entryConstructor
           .Where(x => x.Package is {} package
                    && package.Name.Length != 0
                    && !Equals(package, type.Identifier.Package)
-                   && !Equals(package, Packages.JavaLang))
+                   && !Equals(package, Packages.JavaLang)
+                   // Kotlin's own List and Map are always in scope; importing the java.util ones would shadow them
+                   && x.Kind is not (JvmTypeKind.List or JvmTypeKind.Map))
           .Select(x => x.QualifiedName)
           .Distinct(StringComparer.Ordinal)
           .OrderBy(x => x, StringComparer.Ordinal);
@@ -243,15 +245,26 @@ public sealed class KotlinWriter(JvmSerializer serializer, bool entryConstructor
                 if (serializer.PropertyName(property.WireName) is {} annotation)
                     writer.WriteLine(annotation.Write());
 
-                // An optional property defaults to null so that a DTO can be built without naming every field.
+                // An optional property defaults to null (or an empty collection) so that a DTO can be built without naming every field.
                 // A required one deliberately gets no default, making a missing value a compile error.
-                string @default = property.Required ? "" : " = null";
+                string @default = property.Required ? "" : " = " + DefaultValue(property.Type);
                 writer.WriteLine($"val {property.Name}: {TypeExpression(property.Type)}{@default}{separator}");
             }
         }
 
         writer.WriteLine(")");
     }
+
+    /// <summary>
+    /// The default value of an optional property. Collections are not nullable (see <c>DtoClassBuilder</c>), so they default to empty.
+    /// </summary>
+    private static string DefaultValue(JvmIdentifier type)
+        => (type.Nullable, type.Kind) switch
+        {
+            (false, JvmTypeKind.List) => "emptyList()",
+            (false, JvmTypeKind.Map) => "emptyMap()",
+            _ => "null"
+        };
 
     private void WriteEnum(JvmWriter writer, JvmEnum type)
     {
