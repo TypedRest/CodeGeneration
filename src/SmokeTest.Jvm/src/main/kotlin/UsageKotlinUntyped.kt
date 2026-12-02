@@ -4,7 +4,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import net.typedrest.smoketest.untyped.kotlin.dtos.Pet
-import net.typedrest.smoketest.untyped.kotlin.dtos.PetpetType
+import net.typedrest.smoketest.untyped.kotlin.dtos.PetPetType
 import net.typedrest.smoketest.untyped.kotlin.dtos.Widget
 
 // Generated for kotlinx.serialization, which has no serializer for Any, so untyped schemas have to use its JsonObject
@@ -22,6 +22,6 @@ fun minimalWidget(): Widget =
 
 // The oneOf variants are merged into one class, with the discriminator telling them apart
 fun roundTripPet(): Pet {
-    val pet = Pet(petType = PetpetType.CAT, lives = 9)
+    val pet = Pet(petType = PetPetType.CAT, lives = 9)
     return Json.decodeFromString<Pet>(Json.encodeToString(pet))
 }
