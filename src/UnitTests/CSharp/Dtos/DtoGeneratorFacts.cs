@@ -150,6 +150,60 @@ public class DtoGeneratorFacts
     }
 
     [Fact]
+    public void SkipsPropertiesDeclaredByBaseClass()
+    {
+        var doc = new OpenApiDocument();
+        doc.Components = new OpenApiComponents
+        {
+            Schemas = new Dictionary<string, IOpenApiSchema>
+            {
+                ["root"] = new OpenApiSchema
+                {
+                    Type = JsonSchemaType.Object,
+                    Properties = new Dictionary<string, IOpenApiSchema> {["id"] = new OpenApiSchema {Type = JsonSchemaType.String}}
+                },
+                ["myBase"] = new OpenApiSchema
+                {
+                    AllOf = new List<IOpenApiSchema>
+                    {
+                        new OpenApiSchemaReference("root", doc),
+                        new OpenApiSchema
+                        {
+                            Type = JsonSchemaType.Object,
+                            Properties = new Dictionary<string, IOpenApiSchema> {["name"] = new OpenApiSchema {Type = JsonSchemaType.String}}
+                        }
+                    }
+                }
+            }
+        };
+        doc.RegisterComponents();
+
+        var derived = _generator.Generate(new Dictionary<string, IOpenApiSchema>
+        {
+            ["myDerived"] = new OpenApiSchema
+            {
+                AllOf = new List<IOpenApiSchema>
+                {
+                    new OpenApiSchemaReference("myBase", doc),
+                    new OpenApiSchema
+                    {
+                        Type = JsonSchemaType.Object,
+                        Properties = new Dictionary<string, IOpenApiSchema>
+                        {
+                            ["id"] = new OpenApiSchema {Type = JsonSchemaType.String},
+                            ["name"] = new OpenApiSchema {Type = JsonSchemaType.String},
+                            ["extra"] = new OpenApiSchema {Type = JsonSchemaType.String}
+                        }
+                    }
+                }
+            }
+        }).Should().ContainSingle().Subject.Should().BeOfType<CSharpClass>().Subject;
+
+        // "name" comes from the base class, "id" from the base class's own base class
+        derived.Properties.Select(x => x.Name).Should().Equal("Extra");
+    }
+
+    [Fact]
     public void MergesOneOfVariantsIntoOneClass()
     {
         var log = new CollectingGenerationLog();
