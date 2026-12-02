@@ -97,8 +97,45 @@ public sealed class JavaWriter(JvmSerializer serializer, bool entryConstructor =
                 yield return Packages.Endpoint;
                 yield return JvmIdentifier.Uri;
             }
+
+            if (endpoint.GetExpressions().OfType<JvmTypeLiteral>().Any(x => x.IsGeneric))
+                yield return GenericTypeHelper;
         }
     }
+
+    /// <summary>
+    /// The serializer's helper for building a <c>java.lang.reflect.Type</c> with type arguments.
+    /// </summary>
+    /// <remarks>Kotlin has <c>typeOf</c> for this; Java has nothing built in, so it borrows from the serializer it already depends on.</remarks>
+    private JvmIdentifier GenericTypeHelper
+        => serializer.Name switch
+        {
+            JvmSerializer.Jackson => new(JvmPackage.External("tools.jackson.core.type"), "TypeReference"),
+            JvmSerializer.Moshi => new(JvmPackage.External("com.squareup.moshi"), "Types"),
+            _ => throw new NotSupportedException($"The {serializer.Name} serializer does not support Java.")
+        };
+
+    /// <summary>
+    /// Writes an expression returning the <c>java.lang.reflect.Type</c> of a generic type, e.g. <c>List&lt;Contact&gt;</c>.
+    /// </summary>
+    private string GenericType(JvmIdentifier type)
+        => serializer.Name switch
+        {
+            // An anonymous subclass keeps the type arguments in its generic superclass, where Jackson reads them back
+            JvmSerializer.Jackson => $"new {GenericTypeHelper.Name}<{TypeExpression(type)}>() {{}}.getType()",
+            _ => MoshiType(type)
+        };
+
+    private string MoshiType(JvmIdentifier type)
+        => type.TypeArguments.Count == 0
+            ? ClassLiteral(type)
+            : $"{GenericTypeHelper.Name}.newParameterizedType({ClassLiteral(type)}, {string.Join(", ", type.TypeArguments.Select(MoshiType))})";
+
+    /// <summary>
+    /// Writes the class literal of a type, erasing any type arguments, e.g. <c>List.class</c>.
+    /// </summary>
+    private string ClassLiteral(JvmIdentifier type)
+        => $"{TypeExpression(type).Split('<')[0]}.class";
 
     private IEnumerable<JvmAnnotation> AnnotationsFor(IJvmType type)
     {
@@ -399,13 +436,15 @@ public sealed class JavaWriter(JvmSerializer serializer, bool entryConstructor =
 
             JvmUriLiteral uri => $"URI.create({JvmSyntax.Quote(uri.Value)})",
 
-            JvmClassLiteral classLiteral => $"{TypeExpression(classLiteral.Type.ToNonNullable()).Split('<')[0]}.class",
+            // A generic type has no class literal of its own; List.class would lose the type arguments and not match Class<List<Contact>>
+            JvmTypeLiteral {IsGeneric: true} typeLiteral => GenericType(typeLiteral.Type),
+            JvmTypeLiteral typeLiteral => ClassLiteral(typeLiteral.Type),
 
             JvmElementFactory factory =>
-                $"({JvmElementFactory.ReferrerParameter}, {JvmElementFactory.RelativeUriParameter}) -> {Expression(factory.Body)}",
+                $"({factory.Referrer}, {factory.RelativeUri}) -> {Expression(factory.Body)}",
 
             JvmNew creation =>
-                $"new {CreationType(creation.Type)}({string.Join(", ", creation.Arguments.Select(Expression))})",
+                $"new {(creation.RequiresTypeArguments ? TypeExpression(creation.Type) : CreationType(creation.Type))}({string.Join(", ", creation.Arguments.Select(Expression))})",
 
             _ => throw new ArgumentException($"Cannot write a {expression.GetType().Name} as Java.", nameof(expression))
         };

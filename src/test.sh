@@ -37,6 +37,9 @@ $dotnet "$cli" generate -l java -f UnitTests/sample-v3.yml -o SmokeTest.Jvm/gene
 $dotnet "$cli" generate -l java -f UnitTests/sample-nested.yml -o SmokeTest.Jvm/generated/java -s NestedSample -n net.typedrest.smoketest.nested.java --generate-dtos
 $dotnet "$cli" generate -l java -f UnitTests/sample-nested.yml -o SmokeTest.Jvm/generated/java -s NestedSample -n net.typedrest.smoketest.interfaces.nested.java --generate-dtos --generate-interfaces
 $dotnet "$cli" generate -l java -f UnitTests/sample-untyped.yml -o SmokeTest.Jvm/generated/java -s UntypedSample -n net.typedrest.smoketest.untyped.java --generate-dtos
+$dotnet "$cli" generate -l java -f UnitTests/sample-generic.yml -o SmokeTest.Jvm/generated/java -s GenericSample -n net.typedrest.smoketest.generic.java --generate-dtos
+$dotnet "$cli" generate -l java -f UnitTests/sample-generic.yml -o SmokeTest.Jvm/generated/java -s GenericSample -n net.typedrest.smoketest.interfaces.generic.java --generate-dtos --generate-interfaces
+$dotnet "$cli" generate -l java -f UnitTests/sample-generic.yml -o SmokeTest.Jvm/generated/java -s GenericSample -n net.typedrest.smoketest.generic.java.moshi --generate-dtos --serializer moshi
 $dotnet "$cli" generate -l java -f UnitTests/sample-inline.yml -o SmokeTest.Jvm/generated/java -s InlineSample -n net.typedrest.smoketest.inline.java --generate-dtos
 $dotnet "$cli" generate -l kotlin -f UnitTests/sample-v3.yml -o SmokeTest.Jvm/generated/kotlin -s Sample -n net.typedrest.smoketest.kotlin --generate-dtos
 $dotnet "$cli" generate -l kotlin -f UnitTests/sample-v3.yml -o SmokeTest.Jvm/generated/kotlin -s Sample -n net.typedrest.smoketest.interfaces.kotlin --generate-dtos --generate-interfaces
@@ -44,6 +47,8 @@ $dotnet "$cli" generate -l kotlin -f UnitTests/sample-nested.yml -o SmokeTest.Jv
 $dotnet "$cli" generate -l kotlin -f UnitTests/sample-nested.yml -o SmokeTest.Jvm/generated/kotlin -s NestedSample -n net.typedrest.smoketest.interfaces.nested.kotlin --generate-dtos --generate-interfaces
 $dotnet "$cli" generate -l kotlin -f UnitTests/sample-untyped.yml -o SmokeTest.Jvm/generated/kotlin -s UntypedSample -n net.typedrest.smoketest.untyped.kotlin --generate-dtos
 $dotnet "$cli" generate -l kotlin -f UnitTests/sample-untyped.yml -o SmokeTest.Jvm/generated/kotlin -s UntypedSample -n net.typedrest.smoketest.untyped.kotlin.jackson --generate-dtos --serializer jackson
+$dotnet "$cli" generate -l kotlin -f UnitTests/sample-generic.yml -o SmokeTest.Jvm/generated/kotlin -s GenericSample -n net.typedrest.smoketest.generic.kotlin --generate-dtos
+$dotnet "$cli" generate -l kotlin -f UnitTests/sample-generic.yml -o SmokeTest.Jvm/generated/kotlin -s GenericSample -n net.typedrest.smoketest.interfaces.generic.kotlin --generate-dtos --generate-interfaces
 $dotnet "$cli" generate -l kotlin -f UnitTests/sample-inline.yml -o SmokeTest.Jvm/generated/kotlin -s InlineSample -n net.typedrest.smoketest.inline.kotlin --generate-dtos
 (
     cd SmokeTest.Jvm

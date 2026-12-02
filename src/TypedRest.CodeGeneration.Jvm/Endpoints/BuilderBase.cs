@@ -10,6 +10,11 @@ namespace TypedRest.CodeGeneration.Jvm.Endpoints;
 public abstract class BuilderBase<TEndpoint> : IBuilder<TEndpoint>
     where TEndpoint : IEndpoint
 {
+    /// <summary>
+    /// The name of the constructor parameter an endpoint without a URI of its own takes its relative URI in.
+    /// </summary>
+    protected const string RelativeUriParameter = "relativeUri";
+
     /// <inheritdoc/>
     public (JvmChildEndpoint child, IEnumerable<IJvmType> types) Build(string key, IEndpoint endpoint, IEndpointGenerator generator)
         => Build(key, (TEndpoint)endpoint, generator);
@@ -118,7 +123,7 @@ public abstract class BuilderBase<TEndpoint> : IBuilder<TEndpoint>
             Parameters = {new JvmParameter("referrer", Packages.Endpoint)},
             BaseArguments = {new JvmName("referrer"), RelativeUri(endpoint)}
         };
-        if (!hasUri) constructor.Parameters.Add(new JvmParameter("relativeUri", JvmIdentifier.Uri));
+        if (!hasUri) constructor.Parameters.Add(new JvmParameter(RelativeUriParameter, JvmIdentifier.Uri));
         constructor.BaseArguments.AddRange(extraArguments);
 
         return constructor;
@@ -130,7 +135,7 @@ public abstract class BuilderBase<TEndpoint> : IBuilder<TEndpoint>
     protected JvmExpression RelativeUri(TEndpoint endpoint)
         => endpoint.Uri switch
         {
-            null => new JvmName("relativeUri"),
+            null => new JvmName(RelativeUriParameter),
             {} uri when RequiresUriObject => new JvmUriLiteral(uri),
             {} uri => new JvmLiteral(uri)
         };
@@ -168,7 +173,7 @@ public abstract class BuilderBase<TEndpoint> : IBuilder<TEndpoint>
     /// <summary>
     /// Returns the constructor arguments beyond the referrer and the relative URI.
     /// </summary>
-    /// <remarks>Most JVM endpoints take a <c>Class&lt;T&gt;</c> for the entity they deserialize.</remarks>
+    /// <remarks>Most JVM endpoints take a <see cref="JvmTypeLiteral"/> for the entity they deserialize.</remarks>
     protected virtual IEnumerable<JvmExpression> ExtraArguments(TEndpoint endpoint, IEndpointGenerator generator)
         => [];
 }

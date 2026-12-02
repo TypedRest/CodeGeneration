@@ -17,4 +17,5 @@
 /src/SmokeTest.TypeScript/generated/
 /src/SmokeTest.Jvm/generated/
 /src/SmokeTest.Jvm/.gradle/
+/src/SmokeTest.Jvm/.kotlin/
 /src/SmokeTest.Jvm/build/
