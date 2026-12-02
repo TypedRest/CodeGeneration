@@ -52,8 +52,6 @@ With `GenerateInterfaces` each generated endpoint also gets an interface, named 
 
 DTOs become plain classes with public fields, a no-argument constructor and a full constructor — not `record`s, which need Java 16 and do not suit the serializers' construct-then-populate approach. Schemas with an `enum` become `enum`s.
 
-A `$ref` inside `allOf` is flattened into the type rather than becoming a base class. Every property is still present; only the inheritance relationship is lost.
-
 ### Nullability
 
 Properties the document does not mark as required are annotated with JSpecify's `@Nullable`. Without it Kotlin sees every generated type as a platform type and silently drops null safety across the whole DTO surface — exactly where it matters most, since an optional field really can be absent. Turn it off with `NullableAnnotations = false` if you would rather not take the dependency.

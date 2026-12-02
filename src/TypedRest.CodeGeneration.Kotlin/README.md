@@ -58,8 +58,6 @@ open class ContactElementEndpointImpl(referrer: Endpoint, relativeUri: URI)
 
 DTOs become `data class`es, and schemas with an `enum` become `enum class`es. A property the document does not mark as required is nullable and defaults to `null`; a required one gets no default, so a missing value is a compile error.
 
-A `$ref` inside `allOf` is flattened into the type rather than becoming a base class. Every property is still present; only the inheritance relationship is lost.
-
 ## Serializers
 
 `Serializer` picks which annotations carry the wire names, and which type represents schemas without usable type information (e.g. `type: object` with no properties):

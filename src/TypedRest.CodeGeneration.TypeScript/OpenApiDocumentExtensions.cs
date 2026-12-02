@@ -35,7 +35,7 @@ public static class OpenApiDocumentExtensions
 
             var types = doc.GenerateTypedRestTypeScriptEndpoints(naming, options.Modules(), log, patterns, builders, typeNames).ToList();
             if (options.GenerateDtos)
-                types.AddRange(doc.GenerateTypeScriptDtos(naming, typeNames));
+                types.AddRange(doc.GenerateTypeScriptDtos(naming, typeNames, log));
 
             return ToFiles(types, options.GenerateIndex);
         }
@@ -57,8 +57,8 @@ public static class OpenApiDocumentExtensions
         /// <summary>
         /// Generates TypeScript types for the schemas in <paramref name="doc"/>.
         /// </summary>
-        public IEnumerable<ITsType> GenerateTypeScriptDtos(INamingStrategy naming, TypeNameRegistry? typeNames = null)
-            => new DtoGenerator(naming, typeNames).Generate(doc.Components?.Schemas ?? new Dictionary<string, IOpenApiSchema>());
+        public IEnumerable<ITsType> GenerateTypeScriptDtos(INamingStrategy naming, TypeNameRegistry? typeNames = null, IGenerationLog? log = null)
+            => new DtoGenerator(naming, typeNames) {Log = log ?? NullGenerationLog.Instance}.Generate(doc.Components?.Schemas ?? new Dictionary<string, IOpenApiSchema>());
     }
 
     /// <summary>

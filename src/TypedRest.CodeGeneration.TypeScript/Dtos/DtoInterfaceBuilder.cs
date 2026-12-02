@@ -25,6 +25,12 @@ public class DtoInterfaceBuilder(string key, IOpenApiSchema schema, INamingStrat
     {
         var type = new TsInterface(Identifier);
 
+        var union = SchemaUnion.Of(Schema);
+        foreach (string conflict in union?.Conflicts ?? [])
+            Log.Report(DtoMessages.UnionPropertyConflict(Identifier.Name, conflict));
+        if (union?.HasUnsupportedVariants == true)
+            Log.Report(DtoMessages.UnsupportedUnionVariants(Identifier.Name));
+
         // Unlike C# classes, TypeScript interfaces can extend more than one type
         foreach (var baseSchema in GetBaseSchemas(Schema))
             type.BaseTypes.Add(Naming.DtoType(baseSchema.GetReferenceId()!));
@@ -42,8 +48,8 @@ public class DtoInterfaceBuilder(string key, IOpenApiSchema schema, INamingStrat
         => (schema.AllOf ?? []).Where(x => x.GetReferenceId() is {Length: > 0});
 
     /// <summary>
-    /// Returns the schemas contributing properties to this type: the schema itself plus every inline
-    /// <c>allOf</c> entry. Referenced entries contribute through <c>extends</c> instead.
+    /// Returns the schemas contributing properties to this type: the schema itself, every inline <c>allOf</c> entry
+    /// and the merged <c>oneOf</c>/<c>anyOf</c> variants. Referenced <c>allOf</c> entries contribute through <c>extends</c> instead.
     /// </summary>
     private static IEnumerable<IOpenApiSchema> GetSources(IOpenApiSchema schema)
     {
@@ -53,6 +59,8 @@ public class DtoInterfaceBuilder(string key, IOpenApiSchema schema, INamingStrat
         {
             if (source.GetReferenceId() is not {Length: > 0}) yield return source;
         }
+
+        if (SchemaUnion.Of(schema) is {} union) yield return union.Schema;
     }
 
     private static IReadOnlyDictionary<string, IOpenApiSchema> GetProperties(IOpenApiSchema schema)
@@ -90,12 +98,19 @@ public class DtoInterfaceBuilder(string key, IOpenApiSchema schema, INamingStrat
     {
         if (schema == null) return Naming.TypeFor(schema);
 
+        // A oneOf/anyOf wrapping an inline schema, e.g. a nullable inline enum, gets the type of what it wraps
+        if (schema.GetInlineWrappedSchema() is {} wrapped)
+        {
+            var wrappedType = GetPropertyType(nameHint, wrapped);
+            return schema.IsNullable() ? wrappedType.ToNullable() : wrappedType;
+        }
+
         // Inline enum
         if (schema.IsInlineEnum())
             return AddChildType(new DtoEnumBuilder(ChildKey(nameHint), schema, Naming, TypeNames));
 
-        // Inline object
-        if (schema.IsInlineObject())
+        // Inline object, inline allOf composition, or inline oneOf/anyOf whose variants get merged into one interface
+        if (schema.IsInlineObject() || schema.IsInlineObjectComposition() || schema.IsInlineUnion())
             return AddChildType(new DtoInterfaceBuilder(ChildKey(nameHint), schema, Naming, TypeNames));
 
         // Array of inline enums/objects
@@ -113,7 +128,8 @@ public class DtoInterfaceBuilder(string key, IOpenApiSchema schema, INamingStrat
     /// Indicates whether a schema is inlined rather than referenced and therefore needs a type generated for it.
     /// </summary>
     private static bool NeedsChildType(IOpenApiSchema schema)
-        => schema.IsInlineEnum() || schema.IsInlineObject();
+        => schema.IsInlineEnum() || schema.IsInlineObject() || schema.IsInlineObjectComposition() || schema.IsInlineUnion()
+        || (schema.GetInlineWrappedSchema() is {} wrapped && NeedsChildType(wrapped));
 
     /// <summary>
     /// Prefixes a child type's key with this type's name, so that e.g. two interfaces with an inline
@@ -124,6 +140,7 @@ public class DtoInterfaceBuilder(string key, IOpenApiSchema schema, INamingStrat
 
     private TsIdentifier AddChildType(DtoBuilder builder)
     {
+        builder.Log = Log;
         var types = builder.BuildTypes().ToList();
         ChildTypes.AddRange(types);
         return types[0].Identifier;

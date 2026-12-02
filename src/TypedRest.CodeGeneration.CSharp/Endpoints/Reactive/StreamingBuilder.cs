@@ -11,7 +11,7 @@ public class StreamingBuilder : BuilderBase<StreamingEndpoint>
     protected override CSharpIdentifier GetImplementationType(StreamingEndpoint endpoint, INamingStrategy naming)
         => new(Namespace.Name, "StreamingEndpoint")
         {
-            TypeArguments = {naming.TypeFor(endpoint.Schema ?? throw new InvalidOperationException($"Missing schema for {endpoint}."))}
+            TypeArguments = {EntityType(naming, endpoint.Schema ?? throw new InvalidOperationException($"Missing schema for {endpoint}."))}
         };
 
     protected override IEnumerable<CSharpParameter> GetParameters(StreamingEndpoint endpoint, IEndpointGenerator generator)

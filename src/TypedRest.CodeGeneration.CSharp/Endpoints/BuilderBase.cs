@@ -110,6 +110,17 @@ public abstract class BuilderBase<TEndpoint> : IBuilder<TEndpoint>
 
     protected abstract CSharpIdentifier GetImplementationType(TEndpoint endpoint, INamingStrategy naming);
 
+    /// <summary>
+    /// Returns the type of an entity an endpoint transfers, to use as a type argument of the endpoint.
+    /// </summary>
+    /// <remarks>
+    /// Only value types are marked as nullable, e.g. <c>int?</c>. A nullable reference type such as <c>Contact?</c> would violate
+    /// the <c>class</c> constraint of endpoints like <c>ElementEndpoint&lt;TEntity&gt;</c> (CS8634) and needs a nullable context
+    /// the generated endpoints do not have (CS8669).
+    /// </remarks>
+    protected static CSharpIdentifier EntityType(INamingStrategy naming, IOpenApiSchema schema)
+        => naming.TypeFor(schema, nullableReferenceTypes: false);
+
     protected virtual CSharpIdentifier GetInterfaceType(CSharpIdentifier implementationType, bool withInterfaces)
         => implementationType.ToInterface();
 

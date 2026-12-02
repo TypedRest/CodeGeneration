@@ -110,6 +110,41 @@ public class EndpointGeneratorFacts
     }
 
     [Fact]
+    public void MarksOnlyValueTypeEntitiesAsNullable()
+    {
+        var entry = new EntryEndpoint
+        {
+            Children =
+            {
+                ["favorite"] = new ElementEndpointModel
+                {
+                    Uri = "./favorite",
+                    Schema = new OpenApiSchema {AnyOf = [PetSample.Cat, new OpenApiSchema {Type = JsonSchemaType.Null}]}
+                },
+                ["count"] = new FunctionEndpoint
+                {
+                    Uri = "./count",
+                    RequestSchema = new OpenApiSchema {OneOf = [PetSample.Cat, new OpenApiSchema {Type = JsonSchemaType.Null}]},
+                    ResponseSchema = new OpenApiSchema {Type = JsonSchemaType.Integer | JsonSchemaType.Null}
+                }
+            }
+        };
+
+        var properties = _generator.Generate(entry).OfType<CSharpClass>().Single(x => x.Identifier.Name == "MyServiceClient").Properties;
+
+        // ElementEndpoint<TEntity> requires TEntity : class, which a nullable reference type like Cat? violates
+        var favorite = properties.Single(x => x.Name == "Favorite").GetterExpression!.Type;
+        favorite.TypeArguments.Should().ContainSingle().Which.Name.Should().Be("Cat");
+        favorite.TypeArguments[0].Nullable.Should().BeFalse();
+
+        var count = properties.Single(x => x.Name == "Count").GetterExpression!.Type;
+        count.TypeArguments[0].Name.Should().Be("Cat");
+        count.TypeArguments[0].Nullable.Should().BeFalse();
+        count.TypeArguments[1].Name.Should().Be(CSharpIdentifier.Int.Name);
+        count.TypeArguments[1].Nullable.Should().BeTrue("value types can be made nullable without a nullable context");
+    }
+
+    [Fact]
     public void NumbersTypeNamesThatCollideDespitePrefixes()
     {
         // Both "commits" endpoints share their key and their parent's key, so the parent prefix is not enough

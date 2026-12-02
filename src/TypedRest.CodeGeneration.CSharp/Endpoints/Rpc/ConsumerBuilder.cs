@@ -11,6 +11,6 @@ public class ConsumerBuilder : BuilderBase<ConsumerEndpoint>
     protected override CSharpIdentifier GetImplementationType(ConsumerEndpoint endpoint, INamingStrategy naming)
         => new(Namespace.Name, "ConsumerEndpoint")
         {
-            TypeArguments = {naming.TypeFor(endpoint.Schema ?? throw new InvalidOperationException($"Missing schema for {endpoint}."))}
+            TypeArguments = {EntityType(naming, endpoint.Schema ?? throw new InvalidOperationException($"Missing schema for {endpoint}."))}
         };
 }

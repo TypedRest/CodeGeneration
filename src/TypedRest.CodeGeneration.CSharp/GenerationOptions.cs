@@ -36,7 +36,10 @@ public class GenerationOptions : ClientGenerationOptions
     /// </summary>
     /// <exception cref="ArgumentException">The serializer is not one of <see cref="SupportedSerializers"/>.</exception>
     public NamingStrategy NamingStrategy()
-        => new(ServiceName, Namespace ?? ServiceName, DtoNamespace ?? Namespace ?? ServiceName, JsonAttributes().UntypedObject);
+    {
+        var json = JsonAttributes();
+        return new NamingStrategy(ServiceName, Namespace ?? ServiceName, DtoNamespace ?? Namespace ?? ServiceName, json.UntypedObject, json.UntypedValue);
+    }
 
     /// <summary>
     /// Builds the <see cref="CSharp.JsonAttributes"/> for <see cref="ClientGenerationOptions.Serializer"/>,

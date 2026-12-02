@@ -11,6 +11,6 @@ public class PollingBuilder : BuilderBase<PollingEndpoint>
     protected override CSharpIdentifier GetImplementationType(PollingEndpoint endpoint, INamingStrategy naming)
         => new(Namespace.Name, "PollingEndpoint")
         {
-            TypeArguments = {naming.TypeFor(endpoint.Schema ?? throw new InvalidOperationException($"Missing schema for {endpoint}."))}
+            TypeArguments = {EntityType(naming, endpoint.Schema ?? throw new InvalidOperationException($"Missing schema for {endpoint}."))}
         };
 }

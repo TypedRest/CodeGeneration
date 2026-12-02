@@ -1,3 +1,4 @@
+using TypedRest.CodeGeneration.Generation;
 using TypedRest.CodeGeneration.TypeScript.Model;
 
 namespace TypedRest.CodeGeneration.TypeScript.Dtos;
@@ -9,6 +10,11 @@ namespace TypedRest.CodeGeneration.TypeScript.Dtos;
 /// <param name="typeNames">Keeps the generated names from colliding. Share this with an endpoint generator writing to the same output directory.</param>
 public class DtoGenerator(INamingStrategy naming, TypeNameRegistry? typeNames = null)
 {
+    /// <summary>
+    /// Collects messages about aspects of the schemas that the generated types cannot express.
+    /// </summary>
+    public IGenerationLog Log { get; set; } = NullGenerationLog.Instance;
+
     /// <summary>
     /// Generates a type for each of the <paramref name="schemas"/> that needs one.
     /// </summary>
@@ -24,6 +30,7 @@ public class DtoGenerator(INamingStrategy naming, TypeNameRegistry? typeNames = 
 
         foreach (var builder in builders)
         {
+            builder.Log = Log;
             foreach (var type in builder.BuildTypes())
                 yield return type;
         }

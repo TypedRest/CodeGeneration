@@ -21,7 +21,7 @@ public abstract class CollectionBuilderBase<TEndpoint> : BuilderBase<TEndpoint>
         {
             TypeArguments =
             {
-                naming.TypeFor(endpoint.Schema ?? throw new InvalidOperationException($"Missing schema for {endpoint}."))
+                EntityType(naming, endpoint.Schema ?? throw new InvalidOperationException($"Missing schema for {endpoint}."))
             }
         };
 

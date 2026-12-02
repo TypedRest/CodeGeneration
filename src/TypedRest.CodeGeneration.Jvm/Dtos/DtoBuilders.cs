@@ -27,6 +27,9 @@ public abstract class DtoBuilder(string key, IOpenApiSchema schema, INamingStrat
     /// <summary>Types generated for schemas inlined into this one.</summary>
     protected readonly List<IJvmType> ChildTypes = [];
 
+    /// <summary>Collects messages about aspects of the schema that the generated type cannot express.</summary>
+    public IGenerationLog Log { get; set; } = NullGenerationLog.Instance;
+
     /// <summary>
     /// Returns the builder for <paramref name="schema"/>, or <c>null</c> if it needs no type of its own.
     /// </summary>
@@ -86,6 +89,12 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
     {
         var type = new JvmDto(Identifier);
 
+        var union = SchemaUnion.Of(Schema);
+        foreach (string conflict in union?.Conflicts ?? [])
+            Log.Report(DtoMessages.UnionPropertyConflict(Identifier.Name, conflict));
+        if (union?.HasUnsupportedVariants == true)
+            Log.Report(DtoMessages.UnsupportedUnionVariants(Identifier.Name));
+
         foreach ((string propKey, var propSchema) in Properties)
             type.Properties.Add(BuildProperty(propKey, propSchema));
 
@@ -93,13 +102,27 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
     }
 
     /// <summary>
-    /// Returns every schema contributing properties to this type.
+    /// Returns every schema contributing properties to this type: the schema itself, the sources of every <c>allOf</c>
+    /// entry and the merged <c>oneOf</c>/<c>anyOf</c> variants.
     /// </summary>
-    private static IEnumerable<IOpenApiSchema> GetSources(IOpenApiSchema schema)
+    /// <param name="schema">The schema to get the sources of.</param>
+    /// <param name="visited">The referenced components already flattened, to guard against cycles.</param>
+    private static IEnumerable<IOpenApiSchema> GetSources(IOpenApiSchema schema, ISet<string>? visited = null)
     {
         yield return schema;
         foreach (var source in schema.AllOf ?? [])
-            yield return source;
+        {
+            if (source.GetReferenceId() is {Length: > 0} id)
+            {
+                visited ??= new HashSet<string>();
+                if (!visited.Add(id)) continue;
+                foreach (var nested in GetSources(source, visited))
+                    yield return nested;
+            }
+            else yield return source;
+        }
+
+        if (SchemaUnion.Of(schema) is {} union) yield return union.Schema;
     }
 
     private static IReadOnlyDictionary<string, IOpenApiSchema> GetProperties(IOpenApiSchema schema)
@@ -144,12 +167,19 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
     {
         if (schema == null) return Naming.TypeFor(schema);
 
+        // A oneOf/anyOf wrapping an inline schema, e.g. a nullable inline enum, gets the type of what it wraps
+        if (schema.GetInlineWrappedSchema() is {} wrapped)
+        {
+            var wrappedType = GetPropertyType(nameHint, wrapped);
+            return schema.IsNullable() ? wrappedType.ToNullable() : wrappedType;
+        }
+
         // Inline enum
         if (schema.IsInlineEnum())
             return AddChildType(new DtoEnumBuilder(ChildKey(nameHint), schema, Naming, TypeNames));
 
-        // Inline object
-        if (schema.IsInlineObject())
+        // Inline object, inline allOf composition, or inline oneOf/anyOf whose variants get merged into one class
+        if (schema.IsInlineObject() || schema.IsInlineObjectComposition() || schema.IsInlineUnion())
             return AddChildType(new DtoClassBuilder(ChildKey(nameHint), schema, Naming, TypeNames));
 
         // Array of inline enums/objects
@@ -167,7 +197,8 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
     /// Indicates whether a schema is inlined rather than referenced and therefore needs a type generated for it.
     /// </summary>
     private static bool NeedsChildType(IOpenApiSchema schema)
-        => schema.IsInlineEnum() || schema.IsInlineObject();
+        => schema.IsInlineEnum() || schema.IsInlineObject() || schema.IsInlineObjectComposition() || schema.IsInlineUnion()
+        || (schema.GetInlineWrappedSchema() is {} wrapped && NeedsChildType(wrapped));
 
     /// <summary>
     /// Prefixes a child type's key with this type's name, so that e.g. two DTOs with an inline <c>status</c> enum
@@ -178,6 +209,7 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
 
     private JvmIdentifier AddChildType(DtoBuilder builder)
     {
+        builder.Log = Log;
         var types = builder.BuildTypes().ToList();
         ChildTypes.AddRange(types);
         return types[0].Identifier;

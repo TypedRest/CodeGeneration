@@ -26,7 +26,50 @@ components:
           items:
             type: string
           description: Labels attached to the widget.
+        pet:
+          $ref: '#/components/schemas/Pet'
       description: A widget with free-form properties.
+    # The variants of a oneOf are merged into one type, with an enum for the discriminator
+    Pet:
+      oneOf:
+        - $ref: '#/components/schemas/Cat'
+        - $ref: '#/components/schemas/Dog'
+      discriminator:
+        propertyName: petType
+        mapping:
+          cat: '#/components/schemas/Cat'
+          dog: '#/components/schemas/Dog'
+      description: The mascot of the widget.
+    Cat:
+      required:
+        - petType
+        - lives
+      type: object
+      properties:
+        petType:
+          type: string
+        lives:
+          type: integer
+        # Inline objects in different variants never share a type, so this becomes untyped
+        toy:
+          type: object
+          properties:
+            name:
+              type: string
+    Dog:
+      required:
+        - petType
+      type: object
+      properties:
+        petType:
+          type: string
+        barks:
+          type: boolean
+        toy:
+          type: object
+          properties:
+            squeaks:
+              type: boolean
 # Schemas without properties have to map to a type the serializer can handle, or the DTOs break at compile time or runtime.
 x-typedrest:
   widgets:

@@ -11,6 +11,6 @@ public class ElementBuilder : BuilderBase<ElementEndpoint>
     protected override CSharpIdentifier GetImplementationType(ElementEndpoint endpoint, INamingStrategy naming)
         => new(Namespace.Name, "ElementEndpoint")
         {
-            TypeArguments = {naming.TypeFor(endpoint.Schema ?? throw new InvalidOperationException($"Missing schema for {endpoint}."))}
+            TypeArguments = {EntityType(naming, endpoint.Schema ?? throw new InvalidOperationException($"Missing schema for {endpoint}."))}
         };
 }

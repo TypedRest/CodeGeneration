@@ -13,8 +13,8 @@ public class FunctionBuilder : BuilderBase<FunctionEndpoint>
         {
             TypeArguments =
             {
-                naming.TypeFor(endpoint.RequestSchema ?? throw new InvalidOperationException($"Missing request schema for {endpoint}.")),
-                naming.TypeFor(endpoint.ResponseSchema ?? throw new InvalidOperationException($"Missing response schema for {endpoint}."))
+                EntityType(naming, endpoint.RequestSchema ?? throw new InvalidOperationException($"Missing request schema for {endpoint}.")),
+                EntityType(naming, endpoint.ResponseSchema ?? throw new InvalidOperationException($"Missing response schema for {endpoint}."))
             }
         };
 }
