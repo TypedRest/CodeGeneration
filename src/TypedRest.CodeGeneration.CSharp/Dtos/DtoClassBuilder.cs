@@ -73,11 +73,33 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
 
     private static IReadOnlyDictionary<string, IOpenApiSchema> GetProperties(IOpenApiSchema schema)
     {
+        var inherited = GetInheritedPropertyKeys(schema);
+
         var result = new Dictionary<string, IOpenApiSchema>();
         foreach (var source in GetSources(schema))
         {
             foreach ((string key, var value) in source.Properties ?? new Dictionary<string, IOpenApiSchema>())
-                result[key] = value;
+            {
+                // Redeclaring a property the base class already has would hide it (CS0108)
+                if (!inherited.Contains(key)) result[key] = value;
+            }
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Returns the keys of all properties declared by the base class chain of this type.
+    /// </summary>
+    private static ISet<string> GetInheritedPropertyKeys(IOpenApiSchema schema)
+    {
+        var result = new HashSet<string>();
+        var visited = new HashSet<string>();
+        for (var baseSchema = GetBaseSchema(schema);
+             baseSchema != null && visited.Add(baseSchema.GetReferenceId()!);
+             baseSchema = GetBaseSchema(baseSchema))
+        {
+            foreach (var source in GetSources(baseSchema))
+                result.UnionWith(source.Properties?.Keys ?? []);
         }
         return result;
     }
