@@ -34,6 +34,8 @@ Generates a TypedRest client.
 
 A `oneOf` or `anyOf` becomes a single type holding the properties of every variant. See [Schema composition](https://typedrest.net/code-generation/#schema-composition) for the details and the warnings this can report.
 
+With `--generate-dtos`, request and response bodies defined inline rather than as schema components get types named after their endpoint (see [Naming](https://typedrest.net/code-generation/#naming)). Without it, such bodies stay untyped.
+
 ### C#
 
 The generated code derives from the [`TypedRest`](https://www.nuget.org/packages/TypedRest/) package, so run `dotnet add package TypedRest` in the consuming project.
