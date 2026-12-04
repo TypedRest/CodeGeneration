@@ -6,6 +6,7 @@
     <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
     <IsPackable>False</IsPackable>
     <GenerateDocumentationFile>False</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);TRCG100</NoWarn><!-- sample-untyped.yml has oneOf variants with conflicting property types on purpose -->
   </PropertyGroup>
 
   <!-- This project consumes the generated client, not the OpenAPI model, so drop the shared global usings -->
@@ -37,6 +38,7 @@
   <ItemGroup>
     <TypedRestOpenApi Include="..\UnitTests\sample-v3.yml" ServiceName="Sample" Namespace="SmokeTest.CSharp.Client" />
     <TypedRestOpenApi Include="..\UnitTests\sample-nested.yml" ServiceName="Nested" Namespace="SmokeTest.CSharp.NestedClient" Serializer="system-text-json" />
+    <TypedRestOpenApi Include="..\UnitTests\sample-inline.yml" ServiceName="Inline" Namespace="SmokeTest.CSharp.InlineClient" />
     <TypedRestOpenApi Include="..\UnitTests\sample-untyped.yml" ServiceName="Untyped" Namespace="SmokeTest.CSharp.UntypedClient" Serializer="system-text-json" />
   </ItemGroup>
 

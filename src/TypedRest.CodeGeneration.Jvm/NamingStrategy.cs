@@ -12,7 +12,8 @@ namespace TypedRest.CodeGeneration.Jvm;
 /// <param name="endpointPackage">The package the endpoints are generated into.</param>
 /// <param name="dtoPackage">The package the DTOs are generated into.</param>
 /// <param name="untypedFallback">The type to use for schemas that carry no usable type information.</param>
-public class NamingStrategy(string serviceName, string endpointPackage, string dtoPackage, JvmIdentifier? untypedFallback = null) : INamingStrategy
+/// <param name="untypedValueFallback">The type to use when a union property accepts multiple JSON types. Defaults to kotlinx.serialization's <c>JsonElement</c> if <paramref name="untypedFallback"/> is its <c>JsonObject</c>, otherwise <c>Object</c>.</param>
+public class NamingStrategy(string serviceName, string endpointPackage, string dtoPackage, JvmIdentifier? untypedFallback = null, JvmIdentifier? untypedValueFallback = null) : INamingStrategy
 {
     /// <summary>The service name to use for the entry endpoint.</summary>
     protected readonly string ServiceName = serviceName;
@@ -25,6 +26,18 @@ public class NamingStrategy(string serviceName, string endpointPackage, string d
 
     /// <summary>The type to use for schemas that carry no usable type information.</summary>
     protected readonly JvmIdentifier UntypedFallback = untypedFallback ?? JvmIdentifier.Object;
+
+    /// <summary>The type to use when a union property accepts multiple JSON types.</summary>
+    protected readonly JvmIdentifier UntypedValueFallback = untypedValueFallback ?? ValueTypeFor(untypedFallback);
+
+    /// <summary>
+    /// Returns the JSON value type matching an untyped object type. kotlinx.serialization has no serializer for
+    /// <c>Object</c>/<c>Any</c>, so its <c>JsonObject</c> pairs with its <c>JsonElement</c>.
+    /// </summary>
+    private static JvmIdentifier ValueTypeFor(JvmIdentifier? untypedObject)
+        => untypedObject?.Package is {Name: "kotlinx.serialization.json"} package
+            ? new JvmIdentifier(package, "JsonElement")
+            : JvmIdentifier.Object;
 
     /// <inheritdoc/>
     public virtual string Property(string key)
@@ -56,8 +69,17 @@ public class NamingStrategy(string serviceName, string endpointPackage, string d
     /// <inheritdoc/>
     public virtual JvmIdentifier TypeFor(IOpenApiSchema? schema)
     {
+        // A oneOf/anyOf with a single $ref or primitive variant, or an allOf with a single $ref, is just that schema, made nullable or documented
+        if (schema?.GetWrappedSchema() is {} reference)
+        {
+            var referenceType = TypeFor(reference);
+            return schema.IsNullable() ? referenceType.ToNullable() : referenceType;
+        }
+
         var type = (schema.GetTypeIdentifier(), schema?.Format) switch
         {
+            _ when schema.IsAnyJsonType() || (schema != null && schema.IsScalarUnion()) => UntypedValueFallback,
+            _ when schema.IsEnumReference() => DtoType(schema.GetReferenceId()!),
             ("string", "date-time") => JvmIdentifier.OffsetDateTime,
             ("string", "date") => JvmIdentifier.LocalDate,
             ("string", "uuid") => JvmIdentifier.Uuid,

@@ -63,6 +63,11 @@ public abstract class JvmSerializer
     public virtual JvmIdentifier UntypedObject => JvmIdentifier.Object;
 
     /// <summary>
+    /// The type used for properties with conflicting union alternatives.
+    /// </summary>
+    public virtual JvmIdentifier UntypedValue => JvmIdentifier.Object;
+
+    /// <summary>
     /// Annotations that go on a generated DTO class itself.
     /// </summary>
     public virtual IEnumerable<JvmAnnotation> TypeAnnotations() => [];
@@ -108,6 +113,9 @@ public sealed class KotlinxSerializer : JvmSerializer
     /// <inheritdoc/>
     /// <remarks>kotlinx.serialization resolves serializers at compile time and has none for <c>Any</c>.</remarks>
     public override JvmIdentifier UntypedObject => new(JvmPackage.External("kotlinx.serialization.json"), "JsonObject");
+
+    /// <inheritdoc/>
+    public override JvmIdentifier UntypedValue => new(JvmPackage.External("kotlinx.serialization.json"), "JsonElement");
 
     /// <inheritdoc/>
     public override IEnumerable<JvmAnnotation> TypeAnnotations()

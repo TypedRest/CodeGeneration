@@ -1,5 +1,6 @@
 using Microsoft.CodeAnalysis.CSharp;
 using NanoByte.CodeGeneration;
+using TypedRest.CodeGeneration.Generation;
 
 namespace TypedRest.CodeGeneration.CSharp.Dtos;
 
@@ -52,6 +53,43 @@ public class DtoGeneratorFacts
         {
             ["myEnum"] = _enumSchema
         }).Should().BeEquivalentTo([_dtoEnum]);
+    }
+
+    [Fact]
+    public void GeneratesTypesForInlineSchemasWrappedInAnyOf()
+    {
+        var generated = _generator.Generate(new Dictionary<string, IOpenApiSchema>
+        {
+            ["my"] = new OpenApiSchema
+            {
+                Type = JsonSchemaType.Object,
+                Required = new HashSet<string> {"status"},
+                Properties = new Dictionary<string, IOpenApiSchema>
+                {
+                    // Nullable inline enum, as OpenAPI 3.1 tools tend to write it
+                    ["status"] = new OpenApiSchema {AnyOf = [_enumSchema, new OpenApiSchema {Type = JsonSchemaType.Null}]},
+                    // Nullable list of inline objects
+                    ["tags"] = new OpenApiSchema
+                    {
+                        AnyOf =
+                        [
+                            new OpenApiSchema
+                            {
+                                Type = JsonSchemaType.Array,
+                                Items = new OpenApiSchema {Type = JsonSchemaType.Object, Properties = new Dictionary<string, IOpenApiSchema> {["name"] = new OpenApiSchema {Type = JsonSchemaType.String}}}
+                            },
+                            new OpenApiSchema {Type = JsonSchemaType.Null}
+                        ]
+                    }
+                }
+            }
+        }).ToList();
+
+        generated.Select(x => x.Identifier.Name).Should().Equal("My", "MyStatus", "MyTag");
+
+        var properties = generated.OfType<CSharpClass>().First().Properties;
+        properties.Single(x => x.Name == "Status").Type.Should().BeEquivalentTo(new CSharpIdentifier("MyNamespace", "MyStatus").ToNullable());
+        properties.Single(x => x.Name == "Tags").Type.Should().BeEquivalentTo(CSharpIdentifier.ListOf(new CSharpIdentifier("MyNamespace", "MyTag")).ToNullable());
     }
 
     [Fact]
@@ -109,6 +147,285 @@ public class DtoGeneratorFacts
                 IsRequired = true
             }
         ]);
+    }
+
+    [Fact]
+    public void SkipsPropertiesDeclaredByBaseClass()
+    {
+        var doc = new OpenApiDocument();
+        doc.Components = new OpenApiComponents
+        {
+            Schemas = new Dictionary<string, IOpenApiSchema>
+            {
+                ["root"] = new OpenApiSchema
+                {
+                    Type = JsonSchemaType.Object,
+                    Properties = new Dictionary<string, IOpenApiSchema> {["id"] = new OpenApiSchema {Type = JsonSchemaType.String}}
+                },
+                ["myBase"] = new OpenApiSchema
+                {
+                    AllOf = new List<IOpenApiSchema>
+                    {
+                        new OpenApiSchemaReference("root", doc),
+                        new OpenApiSchema
+                        {
+                            Type = JsonSchemaType.Object,
+                            Properties = new Dictionary<string, IOpenApiSchema> {["name"] = new OpenApiSchema {Type = JsonSchemaType.String}}
+                        }
+                    }
+                }
+            }
+        };
+        doc.RegisterComponents();
+
+        var derived = _generator.Generate(new Dictionary<string, IOpenApiSchema>
+        {
+            ["myDerived"] = new OpenApiSchema
+            {
+                AllOf = new List<IOpenApiSchema>
+                {
+                    new OpenApiSchemaReference("myBase", doc),
+                    new OpenApiSchema
+                    {
+                        Type = JsonSchemaType.Object,
+                        Properties = new Dictionary<string, IOpenApiSchema>
+                        {
+                            ["id"] = new OpenApiSchema {Type = JsonSchemaType.String},
+                            ["name"] = new OpenApiSchema {Type = JsonSchemaType.String},
+                            ["extra"] = new OpenApiSchema {Type = JsonSchemaType.String}
+                        }
+                    }
+                }
+            }
+        }).Should().ContainSingle().Subject.Should().BeOfType<CSharpClass>().Subject;
+
+        // "name" comes from the base class, "id" from the base class's own base class
+        derived.Properties.Select(x => x.Name).Should().Equal("Extra");
+    }
+
+    [Fact]
+    public void MergesOneOfVariantsIntoOneClass()
+    {
+        var log = new CollectingGenerationLog();
+        var generated = new DtoGenerator(new NamingStrategy("MyService", "MyNamespace", "MyNamespace")) {Log = log}
+                       .Generate(new Dictionary<string, IOpenApiSchema> {["pet"] = PetSample.Pet})
+                       .ToList();
+
+        var discriminator = new CSharpIdentifier("MyNamespace", "PetPetType");
+        generated.Should().BeEquivalentTo(new CSharpType[]
+        {
+            DtoClass("Pet", "A pet.",
+                Property("PetType", "petType", "The kind of pet.", required: true, type: discriminator),
+                Property("Name", "name", null, required: true),
+                new CSharpProperty(CSharpIdentifier.Int.ToNullable(), "Lives") {Attributes = {_json.PropertyName("lives")}, HasSetter = true},
+                new CSharpProperty(CSharpIdentifier.Bool.ToNullable(), "Barks") {Attributes = {_json.PropertyName("barks")}, HasSetter = true}),
+            DtoEnum("PetPetType", "The kind of pet.",
+                DtoEnumValue("Cat", "cat"),
+                DtoEnumValue("Dog", "Dog"))
+        });
+        log.Messages.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void MergesInlineOneOfIntoChildClass()
+    {
+        var owner = _generator.Generate(new Dictionary<string, IOpenApiSchema>
+        {
+            ["owner"] = new OpenApiSchema
+            {
+                Type = JsonSchemaType.Object,
+                Properties = new Dictionary<string, IOpenApiSchema> {["pet"] = PetSample.Pet}
+            }
+        }).ToList();
+
+        owner.Select(x => x.Identifier.Name).Should().Equal("Owner", "OwnerPet", "OwnerPetPetType");
+        owner.OfType<CSharpClass>().First().Properties.Single().Type.Should().BeEquivalentTo(new CSharpIdentifier("MyNamespace", "OwnerPet").ToNullable());
+    }
+
+    [Fact]
+    public void TreatsOneOfWithSingleReferenceAsThatReference()
+        => _generator.Generate(new Dictionary<string, IOpenApiSchema>
+           {
+               ["owner"] = new OpenApiSchema
+               {
+                   Type = JsonSchemaType.Object,
+                   Properties = new Dictionary<string, IOpenApiSchema>
+                   {
+                       ["cat"] = new OpenApiSchema {OneOf = new List<IOpenApiSchema> {PetSample.Cat, new OpenApiSchema {Type = JsonSchemaType.Null}}}
+                   }
+               }
+           }).Should().ContainSingle().Which.Should().BeOfType<CSharpClass>()
+           .Which.Properties.Single().Type.Should().BeEquivalentTo(new CSharpIdentifier("MyNamespace", "Cat").ToNullable());
+
+    [Fact]
+    public void TreatsNullablePrimitiveAnyOfAsThatPrimitive()
+        => _generator.Generate(new Dictionary<string, IOpenApiSchema>
+           {
+               ["owner"] = new OpenApiSchema
+               {
+                   Type = JsonSchemaType.Object,
+                   Properties = new Dictionary<string, IOpenApiSchema>
+                   {
+                       ["name"] = new OpenApiSchema {AnyOf = [new OpenApiSchema {Type = JsonSchemaType.String}, new OpenApiSchema {Type = JsonSchemaType.Null}]}
+                   }
+               }
+           }).Should().ContainSingle().Which.Should().BeOfType<CSharpClass>()
+           .Which.Properties.Single().Type.Should().BeEquivalentTo(CSharpIdentifier.String.ToNullable());
+
+    [Fact]
+    public void UsesAnArbitraryJsonValueForUnionsOfPrimitives()
+        => _generator.Generate(new Dictionary<string, IOpenApiSchema>
+           {
+               ["owner"] = new OpenApiSchema
+               {
+                   Type = JsonSchemaType.Object,
+                   Properties = new Dictionary<string, IOpenApiSchema>
+                   {
+                       ["id"] = new OpenApiSchema {OneOf = [new OpenApiSchema {Type = JsonSchemaType.String}, new OpenApiSchema {Type = JsonSchemaType.Integer}]}
+                   }
+               }
+           }).Should().ContainSingle().Which.Should().BeOfType<CSharpClass>()
+           .Which.Properties.Single().Type.Should().BeEquivalentTo(new CSharpIdentifier("Newtonsoft.Json.Linq", "JToken").ToNullable());
+
+    [Fact]
+    public void KeepsPrimitiveTypeConstrainedByOneOf()
+        => _generator.Generate(new Dictionary<string, IOpenApiSchema>
+           {
+               ["owner"] = new OpenApiSchema
+               {
+                   Type = JsonSchemaType.Object,
+                   Properties = new Dictionary<string, IOpenApiSchema>
+                   {
+                       ["since"] = new OpenApiSchema {Type = JsonSchemaType.String, OneOf = [new OpenApiSchema {Format = "date"}, new OpenApiSchema {Format = "date-time"}]}
+                   }
+               }
+           }).Should().ContainSingle().Which.Should().BeOfType<CSharpClass>()
+           .Which.Properties.Single().Type.Should().BeEquivalentTo(CSharpIdentifier.String.ToNullable());
+
+    [Fact]
+    public void DoesNotInitializeWrappedEnumReferencesWithNull()
+    {
+        var doc = new OpenApiDocument
+        {
+            Components = new OpenApiComponents
+            {
+                Schemas = new Dictionary<string, IOpenApiSchema>
+                {
+                    ["status"] = new OpenApiSchema {Type = JsonSchemaType.String, Enum = new List<JsonNode> {"active", "inactive"}}
+                }
+            }
+        };
+        doc.RegisterComponents();
+        doc.Components.Schemas["owner"] = new OpenApiSchema
+        {
+            Type = JsonSchemaType.Object,
+            Required = new HashSet<string> {"status"},
+            Properties = new Dictionary<string, IOpenApiSchema>
+            {
+                ["status"] = new OpenApiSchema {Description = "The status.", AllOf = [new OpenApiSchemaReference("status", doc)]}
+            }
+        };
+
+        var owner = Generator(LanguageVersion.CSharp9).Generate(doc.Components.Schemas)
+                                                       .OfType<CSharpClass>().Single();
+
+        var status = owner.Properties.Single();
+        status.Type.Should().BeEquivalentTo(new CSharpIdentifier("MyNamespace", "Status"));
+        status.InitializerExpression.Should().BeNull();
+    }
+
+    [Fact]
+    public void UsesTheChosenSerializerForConflictingUnionProperties()
+    {
+        var options = new GenerationOptions("MyService") {Serializer = JsonAttributes.SystemTextJson};
+        var generator = new DtoGenerator(options.NamingStrategy(), jsonAttributes: options.JsonAttributes());
+        var generated = generator.Generate(new Dictionary<string, IOpenApiSchema>
+        {
+            ["value"] = new OpenApiSchema
+            {
+                OneOf =
+                [
+                    new OpenApiSchema
+                    {
+                        Type = JsonSchemaType.Object,
+                        Properties = new Dictionary<string, IOpenApiSchema> {["data"] = new OpenApiSchema {Type = JsonSchemaType.String}}
+                    },
+                    new OpenApiSchema
+                    {
+                        Type = JsonSchemaType.Object,
+                        Properties = new Dictionary<string, IOpenApiSchema> {["data"] = new OpenApiSchema {Type = JsonSchemaType.Integer}}
+                    }
+                ]
+            }
+        }).OfType<CSharpClass>().Single();
+
+        generated.Properties.Single().Type.Should().BeEquivalentTo(new CSharpIdentifier("System.Text.Json.Nodes", "JsonNode").ToNullable());
+    }
+
+    [Fact]
+    public void MergesAllOfUnionsAndReportsUnsupportedAlternatives()
+    {
+        var log = new CollectingGenerationLog();
+        var generated = new DtoGenerator(new NamingStrategy("MyService", "MyNamespace", "MyNamespace")) {Log = log}
+            .Generate(new Dictionary<string, IOpenApiSchema>
+            {
+                ["value"] = new OpenApiSchema
+                {
+                    AllOf =
+                    [
+                        new OpenApiSchema
+                        {
+                            OneOf =
+                            [
+                                new OpenApiSchema
+                                {
+                                    Type = JsonSchemaType.Object,
+                                    Required = new HashSet<string> {"data"},
+                                    Properties = new Dictionary<string, IOpenApiSchema> {["data"] = new OpenApiSchema {Type = JsonSchemaType.String}}
+                                },
+                                new OpenApiSchema
+                                {
+                                    Type = JsonSchemaType.Object,
+                                    Required = new HashSet<string> {"data"},
+                                    Properties = new Dictionary<string, IOpenApiSchema> {["data"] = new OpenApiSchema {Type = JsonSchemaType.Integer}}
+                                },
+                                new OpenApiSchema {Type = JsonSchemaType.String}
+                            ]
+                        }
+                    ]
+                }
+            }).OfType<CSharpClass>().Single();
+
+        generated.Properties.Should().ContainSingle().Which.Name.Should().Be("Data");
+        generated.Properties.Single().Type.Should().BeEquivalentTo(new CSharpIdentifier("Newtonsoft.Json.Linq", "JToken").ToNullable());
+        generated.Properties.Single().IsRequired.Should().BeFalse();
+        log.Messages.Select(x => x.Code).Should().BeEquivalentTo("TRCG100", "TRCG106");
+    }
+
+    [Fact]
+    public void GeneratesChildTypesForInlineAllOfProperties()
+    {
+        var types = _generator.Generate(new Dictionary<string, IOpenApiSchema>
+        {
+            ["myType"] = new OpenApiSchema
+            {
+                Type = JsonSchemaType.Object,
+                Properties = new Dictionary<string, IOpenApiSchema>
+                {
+                    ["detail"] = new OpenApiSchema
+                    {
+                        AllOf =
+                        [
+                            new OpenApiSchemaReference("base"),
+                            new OpenApiSchema {Type = JsonSchemaType.Object, Properties = new Dictionary<string, IOpenApiSchema> {["note"] = new OpenApiSchema {Type = JsonSchemaType.String}}}
+                        ]
+                    }
+                }
+            }
+        }).OfType<CSharpClass>().ToList();
+
+        types.Single(x => x.Identifier.Name == "MyType").Properties.Single().Type.Name.Should().Be("MyTypeDetail");
+        types.Single(x => x.Identifier.Name == "MyTypeDetail").Properties.Should().ContainSingle().Which.Name.Should().Be("Note");
     }
 
     [Fact]
@@ -437,7 +754,7 @@ public class DtoGeneratorFacts
         return type;
     }
 
-    private static CSharpProperty Property(string name, string jsonName, string description, bool required = false, bool key = false, CSharpIdentifier? type = null)
+    private static CSharpProperty Property(string name, string jsonName, string? description, bool required = false, bool key = false, CSharpIdentifier? type = null)
     {
         type ??= CSharpIdentifier.String;
 

@@ -56,9 +56,13 @@ open class ContactElementEndpointImpl(referrer: Endpoint, relativeUri: URI)
 }
 ```
 
+A generic entity type such as `List<Contact>` has no class literal of its own, so it is passed as a `java.lang.reflect.Type` instead, using TypedRest's `javaTypeOf<List<Contact>>()` (needs TypedRest for the JVM 0.34.0 or later).
+
 DTOs become `data class`es, and schemas with an `enum` become `enum class`es. A property the document does not mark as required is nullable and defaults to `null`; a required one gets no default, so a missing value is a compile error.
 
 A `$ref` inside `allOf` is flattened into the type rather than becoming a base class. Every property is still present; only the inheritance relationship is lost.
+
+A `oneOf` or `anyOf` becomes a single type holding the properties of every variant. See [Schema composition](https://typedrest.net/code-generation/#schema-composition) for the details and the warnings this can report.
 
 ## Serializers
 

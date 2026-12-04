@@ -1,0 +1,138 @@
+openapi: 3.0.4
+info:
+  title: Generic Service
+  version: 1.0.0
+# Endpoints whose entity types are generic (List, Map and nested ones), inferred from the paths below.
+# The JVM has no class literal for these, so the generated code has to pass a java.lang.reflect.Type that keeps the type arguments instead.
+paths:
+  /duplicates:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DuplicateQuery'
+      responses:
+        '200':
+          description: Finds contacts that are possible duplicates.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Contact'
+  /favorites:
+    get:
+      responses:
+        '200':
+          description: The favorite contacts, grouped by category.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Contact'
+  /favorites/clear:
+    post:
+      responses:
+        '204':
+          description: Clears all favorites.
+  /recent:
+    post:
+      responses:
+        '200':
+          description: Returns the most recently contacted names.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+  /import:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Contact'
+      responses:
+        '204':
+          description: Imports a batch of contacts.
+  '/tags/{category}':
+    get:
+      parameters:
+        - name: category
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The tags in a specific category.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+  /groups:
+    get:
+      responses:
+        '200':
+          description: Groups of contacts.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Contact'
+  '/groups/{id}':
+    get:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A specific group of contacts.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Contact'
+components:
+  schemas:
+    Contact:
+      required:
+        - firstName
+        - lastName
+      type: object
+      properties:
+        id:
+          type: string
+          description: The ID of the contact.
+        firstName:
+          type: string
+          description: The first name of the contact.
+        lastName:
+          type: string
+          description: The last name of the contact.
+      description: A contact in an address book.
+    DuplicateQuery:
+      required:
+        - threshold
+      type: object
+      properties:
+        threshold:
+          type: integer
+          description: The minimum similarity in percent for contacts to count as duplicates.
+      description: A query for possible duplicate contacts.

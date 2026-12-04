@@ -66,7 +66,10 @@ public abstract class JvmGenerationOptions : ClientGenerationOptions
     /// </summary>
     /// <exception cref="ArgumentException">The serializer is not one of <see cref="ClientGenerationOptions.SupportedSerializers"/>.</exception>
     public NamingStrategy NamingStrategy()
-        => new(ServiceName, EndpointPackage, DtoPackage, UntypedFallback ?? ResolveSerializer().UntypedObject);
+    {
+        var serializer = ResolveSerializer();
+        return new NamingStrategy(ServiceName, EndpointPackage, DtoPackage, UntypedFallback ?? serializer.UntypedObject, serializer.UntypedValue);
+    }
 
     private static string Combine(string package, string subPackage)
         => package.Length == 0 ? subPackage : package + "." + subPackage;

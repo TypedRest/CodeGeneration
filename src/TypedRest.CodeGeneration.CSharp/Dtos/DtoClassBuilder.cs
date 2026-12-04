@@ -1,5 +1,6 @@
 ﻿using Microsoft.CodeAnalysis.CSharp;
 using NanoByte.CodeGeneration;
+using TypedRest.CodeGeneration.Generation;
 
 namespace TypedRest.CodeGeneration.CSharp.Dtos;
 
@@ -19,6 +20,12 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
     protected override ICSharpType BuildTypeInner()
     {
         var type = new CSharpClass(Identifier);
+
+        var union = SchemaUnion.Of(Schema);
+        foreach (string conflict in union?.Conflicts ?? [])
+            Log.Report(DtoMessages.UnionPropertyConflict(Identifier.Name, conflict));
+        if (union?.HasUnsupportedVariants == true)
+            Log.Report(DtoMessages.UnsupportedUnionVariants(Identifier.Name));
 
         // A single $ref in allOf becomes the base class; its properties are inherited rather than repeated
         if (GetBaseSchema(Schema).GetReferenceId() is {} baseId)
@@ -48,8 +55,8 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
         => schema.AllOf?.FirstOrDefault(x => x.GetReferenceId() is {Length: > 0});
 
     /// <summary>
-    /// Returns the schemas contributing properties to this type: the schema itself plus every
-    /// <c>allOf</c> entry except the one used as the base class.
+    /// Returns the schemas contributing properties to this type: the schema itself, every <c>allOf</c> entry
+    /// except the one used as the base class, and the merged <c>oneOf</c>/<c>anyOf</c> variants.
     /// </summary>
     private static IEnumerable<IOpenApiSchema> GetSources(IOpenApiSchema schema)
     {
@@ -60,15 +67,39 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
         {
             if (source != baseSchema) yield return source;
         }
+
+        if (SchemaUnion.Of(schema) is {} union) yield return union.Schema;
     }
 
     private static IReadOnlyDictionary<string, IOpenApiSchema> GetProperties(IOpenApiSchema schema)
     {
+        var inherited = GetInheritedPropertyKeys(schema);
+
         var result = new Dictionary<string, IOpenApiSchema>();
         foreach (var source in GetSources(schema))
         {
             foreach ((string key, var value) in source.Properties ?? new Dictionary<string, IOpenApiSchema>())
-                result[key] = value;
+            {
+                // Redeclaring a property the base class already has would hide it (CS0108)
+                if (!inherited.Contains(key)) result[key] = value;
+            }
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Returns the keys of all properties declared by the base class chain of this type.
+    /// </summary>
+    private static ISet<string> GetInheritedPropertyKeys(IOpenApiSchema schema)
+    {
+        var result = new HashSet<string>();
+        var visited = new HashSet<string>();
+        for (var baseSchema = GetBaseSchema(schema);
+             baseSchema != null && visited.Add(baseSchema.GetReferenceId()!);
+             baseSchema = GetBaseSchema(baseSchema))
+        {
+            foreach (var source in GetSources(baseSchema))
+                result.UnionWith(source.Properties?.Keys ?? []);
         }
         return result;
     }
@@ -118,12 +149,19 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
     {
         if (schema == null) return Naming.TypeFor(schema, NullableReferenceTypes);
 
+        // A oneOf/anyOf wrapping an inline schema, e.g. a nullable inline enum, gets the type of what it wraps
+        if (schema.GetInlineWrappedSchema() is {} wrapped)
+        {
+            var wrappedType = GetPropertyType(nameHint, wrapped);
+            return schema.IsNullable() && (NullableReferenceTypes || !IsReferenceType(wrapped)) ? wrappedType.ToNullable() : wrappedType;
+        }
+
         // Inline enum
         if (schema.IsInlineEnum())
             return AddChildType(new DtoEnumBuilder(ChildKey(nameHint), schema, Naming, LanguageVersion, TypeNames, Json));
 
-        // Inline object
-        if (schema.IsInlineObject())
+        // Inline object, inline allOf composition, or inline oneOf/anyOf whose variants get merged into one class
+        if (schema.IsInlineObject() || schema.IsInlineObjectComposition() || schema.IsInlineUnion())
             return AddChildType(new DtoClassBuilder(ChildKey(nameHint), schema, Naming, LanguageVersion, TypeNames, Json));
 
         // Array of inline enums/objects
@@ -141,7 +179,8 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
     /// Indicates whether a schema is inlined rather than referenced and therefore needs a type generated for it.
     /// </summary>
     private static bool NeedsChildType(IOpenApiSchema schema)
-        => schema.IsInlineEnum() || schema.IsInlineObject();
+        => schema.IsInlineEnum() || schema.IsInlineObject() || schema.IsInlineObjectComposition() || schema.IsInlineUnion()
+        || (schema.GetInlineWrappedSchema() is {} wrapped && NeedsChildType(wrapped));
 
     /// <summary>
     /// Prefixes a child type's key with this type's name, so that e.g. two classes with an inline
@@ -152,6 +191,7 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
 
     private CSharpIdentifier AddChildType(DtoBuilder builder)
     {
+        builder.Log = Log;
         var types = builder.BuildTypes().ToList();
         ChildTypes.AddRange(types);
         return types[0].Identifier;
@@ -165,10 +205,15 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
     /// i.e. one that needs a <c>null!</c> initializer to satisfy nullable reference type analysis.
     /// </summary>
     private static bool IsReferenceType(IOpenApiSchema? schema)
-        => schema.GetTypeIdentifier() switch
+    {
+        // A wrapper such as allOf: [$ref: Status] maps to the type of what it wraps
+        var target = schema?.GetWrappedSchema() ?? schema;
+        return target.GetTypeIdentifier() switch
         {
-            null or "object" => true, // $ref to a generated class, or the JObject/JsonObject fallback
-            "string" => schema!.Enum is not {Count: > 0} && !schema.HasValueTypeFormat(), // string/Uri, unless it is an inline enum or a format that maps to a value type (e.g. uuid)
+            null or "object" => !target.IsEnumReference(), // $ref to a generated class, or the JObject/JsonObject fallback
+            "string" => target!.Enum is not {Count: > 0} && !target.HasValueTypeFormat(), // string/Uri, unless it is an enum or a format that maps to a value type (e.g. uuid)
+            "array" => true, // List<T>, e.g. a nullable list wrapped in anyOf: [{type: array, ...}, {type: 'null'}]
             _ => false // integer/number/boolean map to value types
         };
+    }
 }

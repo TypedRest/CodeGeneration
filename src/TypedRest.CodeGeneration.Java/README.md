@@ -54,6 +54,8 @@ DTOs become plain classes with public fields, a no-argument constructor and a fu
 
 A `$ref` inside `allOf` is flattened into the type rather than becoming a base class. Every property is still present; only the inheritance relationship is lost.
 
+A `oneOf` or `anyOf` becomes a single type holding the properties of every variant. See [Schema composition](https://typedrest.net/code-generation/#schema-composition) for the details and the warnings this can report.
+
 ### Nullability
 
 Properties the document does not mark as required are annotated with JSpecify's `@Nullable`. Without it Kotlin sees every generated type as a platform type and silently drops null safety across the whole DTO surface — exactly where it matters most, since an optional field really can be absent. Turn it off with `NullableAnnotations = false` if you would rather not take the dependency.

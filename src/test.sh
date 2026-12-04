@@ -4,45 +4,52 @@ cd `dirname $0`
 
 zeroinstall="`cd .. && pwd`/0install.sh"
 
-# Find dotnet
-if command -v dotnet > /dev/null 2> /dev/null; then
-    dotnet="dotnet"
-else
-    dotnet="$zeroinstall run --version 11.0..!11.1 https://apps.0install.net/dotnet/sdk.xml"
-fi
+# tool <command> <0install args...>: use local command if available, otherwise get it via 0install
+tool() {
+    if command -v "$1" > /dev/null 2> /dev/null; then
+        echo "$1"
+    else
+        shift
+        echo "$zeroinstall run $*"
+    fi
+}
+dotnet=`tool dotnet --version 11.0..!11.1 https://apps.0install.net/dotnet/sdk.xml`
+gradle=`tool gradle https://apps.0install.net/java/gradle.xml`
+npm=`tool npm --command=npm https://apps.0install.net/javascript/node.xml`
 
-# Find gradle
-if command -v gradle > /dev/null 2> /dev/null; then
-    gradle="gradle"
-else
-    gradle="$zeroinstall run https://apps.0install.net/java/gradle.xml"
-fi
+generate() {
+    $dotnet ../artifacts/Release/net10.0/TypedRest.CodeGeneration.Cli.dll generate --generate-dtos "$@"
+}
 
-# Find npm
-if command -v npm > /dev/null 2> /dev/null; then
-    npm="npm"
-else
-    npm="$zeroinstall run --command=npm https://apps.0install.net/javascript/node.xml"
-fi
+# jvm <sample> <service> <namespace prefix> [extra args...]
+jvm() {
+    sample=$1 service=$2 ns=$3
+    shift 3
+    for lang in java kotlin; do
+        generate -l $lang -f UnitTests/sample-$sample.yml -o SmokeTest.Jvm/generated/$lang -s $service -n net.typedrest.smoketest.$ns$lang "$@"
+    done
+}
+
+# ts <sample> <service> <output dir>
+ts() {
+    generate -l typescript -f UnitTests/sample-$1.yml -o SmokeTest.TypeScript/generated/$3 -s $2
+}
 
 echo "Run unit tests"
 $dotnet test --no-build --configuration Release
 
-cli="../artifacts/Release/net10.0/TypedRest.CodeGeneration.Cli.dll"
-
 echo "Run JVM smoke test"
 rm -rf SmokeTest.Jvm/generated
-$dotnet "$cli" generate -l java -f UnitTests/sample-v3.yml -o SmokeTest.Jvm/generated/java -s Sample -n net.typedrest.smoketest.java --generate-dtos
-$dotnet "$cli" generate -l java -f UnitTests/sample-v3.yml -o SmokeTest.Jvm/generated/java -s Sample -n net.typedrest.smoketest.interfaces.java --generate-dtos --generate-interfaces
-$dotnet "$cli" generate -l java -f UnitTests/sample-nested.yml -o SmokeTest.Jvm/generated/java -s NestedSample -n net.typedrest.smoketest.nested.java --generate-dtos
-$dotnet "$cli" generate -l java -f UnitTests/sample-nested.yml -o SmokeTest.Jvm/generated/java -s NestedSample -n net.typedrest.smoketest.interfaces.nested.java --generate-dtos --generate-interfaces
-$dotnet "$cli" generate -l java -f UnitTests/sample-untyped.yml -o SmokeTest.Jvm/generated/java -s UntypedSample -n net.typedrest.smoketest.untyped.java --generate-dtos
-$dotnet "$cli" generate -l kotlin -f UnitTests/sample-v3.yml -o SmokeTest.Jvm/generated/kotlin -s Sample -n net.typedrest.smoketest.kotlin --generate-dtos
-$dotnet "$cli" generate -l kotlin -f UnitTests/sample-v3.yml -o SmokeTest.Jvm/generated/kotlin -s Sample -n net.typedrest.smoketest.interfaces.kotlin --generate-dtos --generate-interfaces
-$dotnet "$cli" generate -l kotlin -f UnitTests/sample-nested.yml -o SmokeTest.Jvm/generated/kotlin -s NestedSample -n net.typedrest.smoketest.nested.kotlin --generate-dtos
-$dotnet "$cli" generate -l kotlin -f UnitTests/sample-nested.yml -o SmokeTest.Jvm/generated/kotlin -s NestedSample -n net.typedrest.smoketest.interfaces.nested.kotlin --generate-dtos --generate-interfaces
-$dotnet "$cli" generate -l kotlin -f UnitTests/sample-untyped.yml -o SmokeTest.Jvm/generated/kotlin -s UntypedSample -n net.typedrest.smoketest.untyped.kotlin --generate-dtos
-$dotnet "$cli" generate -l kotlin -f UnitTests/sample-untyped.yml -o SmokeTest.Jvm/generated/kotlin -s UntypedSample -n net.typedrest.smoketest.untyped.kotlin.jackson --generate-dtos --serializer jackson
+jvm v3      Sample        ""
+jvm v3      Sample        interfaces.         --generate-interfaces
+jvm nested  NestedSample  nested.
+jvm nested  NestedSample  interfaces.nested.  --generate-interfaces
+jvm untyped UntypedSample untyped.
+jvm generic GenericSample generic.
+jvm generic GenericSample interfaces.generic. --generate-interfaces
+jvm inline  InlineSample  inline.
+generate -l java   -f UnitTests/sample-generic.yml -o SmokeTest.Jvm/generated/java   -s GenericSample -n net.typedrest.smoketest.generic.java.moshi      --serializer moshi
+generate -l kotlin -f UnitTests/sample-untyped.yml -o SmokeTest.Jvm/generated/kotlin -s UntypedSample -n net.typedrest.smoketest.untyped.kotlin.jackson --serializer jackson
 (
     cd SmokeTest.Jvm
     $gradle --quiet --no-daemon compileKotlin compileJava
@@ -50,10 +57,11 @@ $dotnet "$cli" generate -l kotlin -f UnitTests/sample-untyped.yml -o SmokeTest.J
 
 echo "Run TypeScript smoke test"
 rm -rf SmokeTest.TypeScript/generated
-$dotnet "$cli" generate -l typescript -f UnitTests/sample-v3.yml -o SmokeTest.TypeScript/generated/sample -s Sample --generate-dtos
-$dotnet "$cli" generate -l typescript -f UnitTests/sample-nested.yml -o SmokeTest.TypeScript/generated/nested-sample -s NestedSample --generate-dtos
-$dotnet "$cli" generate -l typescript -f UnitTests/sample-untyped.yml -o SmokeTest.TypeScript/generated/untyped-sample -s UntypedSample --generate-dtos
-$dotnet "$cli" generate -l typescript -f UnitTests/sample-reactive.yml -o SmokeTest.TypeScript/generated/reactive-sample -s ReactiveSample --generate-dtos
+ts v3       Sample         sample
+ts nested   NestedSample   nested-sample
+ts untyped  UntypedSample  untyped-sample
+ts inline   InlineSample   inline-sample
+ts reactive ReactiveSample reactive-sample
 (
     cd SmokeTest.TypeScript
     $npm ci

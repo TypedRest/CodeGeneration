@@ -1,3 +1,4 @@
+﻿using TypedRest.CodeGeneration.Endpoints;
 using TypedRest.CodeGeneration.Generation;
 using TypedRest.CodeGeneration.Jvm;
 using TypedRest.CodeGeneration.Jvm.Dtos;
@@ -29,9 +30,9 @@ public static class OpenApiDocumentExtensions
             // Endpoints and DTOs may share a package, so they have to agree on the names they hand out
             var typeNames = new TypeNameRegistry();
 
-            var types = doc.GenerateTypedRestJavaEndpoints(naming, options.GenerateInterfaces, log, patterns, builders, typeNames).ToList();
+            var types = doc.GenerateTypedRestJavaEndpoints(naming, options.GenerateInterfaces, log, patterns, builders, typeNames, nameInlineSchemas: options.GenerateDtos).ToList();
             if (options.GenerateDtos)
-                types.AddRange(doc.GenerateJavaDtos(naming, typeNames));
+                types.AddRange(doc.GenerateJavaDtos(naming, typeNames, log));
 
             var writer = new JavaWriter(options.ResolveSerializer(), options.GenerateEntryConstructor, options.NullableAnnotations);
             return types.Select(type => (IGeneratedFile)new JavaGeneratedFile(type, writer));
@@ -40,7 +41,8 @@ public static class OpenApiDocumentExtensions
         /// <summary>
         /// Generates the endpoint types of a Java TypedRest client for <paramref name="doc"/>, without the DTOs.
         /// </summary>
-        public IEnumerable<IJvmType> GenerateTypedRestJavaEndpoints(INamingStrategy naming, bool withInterfaces = false, IGenerationLog? log = null, PatternRegistry? patterns = null, BuilderRegistry? builders = null, TypeNameRegistry? typeNames = null)
+        /// <remarks>Set <c>nameInlineSchemas</c> to give inline request and response schemas names and add them to the document's components (see <see cref="InlineSchemas"/>), so that they refer to the DTOs <see cref="GenerateJavaDtos"/> generates rather than an untyped object.</remarks>
+        public IEnumerable<IJvmType> GenerateTypedRestJavaEndpoints(INamingStrategy naming, bool withInterfaces = false, IGenerationLog? log = null, PatternRegistry? patterns = null, BuilderRegistry? builders = null, TypeNameRegistry? typeNames = null, bool nameInlineSchemas = false)
         {
             var generator = new EndpointGenerator(naming, builders ?? BuilderRegistry.Default, typeNames)
             {
@@ -48,13 +50,14 @@ public static class OpenApiDocumentExtensions
                 WithInterfaces = withInterfaces
             };
             var entryEndpoint = doc.GetTypedRest() ?? doc.MatchTypedRestPatterns(patterns);
+            if (nameInlineSchemas) doc.NameInlineSchemas(entryEndpoint);
             return generator.Generate(entryEndpoint);
         }
 
         /// <summary>
         /// Generates Java types for the schemas in <paramref name="doc"/>.
         /// </summary>
-        public IEnumerable<IJvmType> GenerateJavaDtos(INamingStrategy naming, TypeNameRegistry? typeNames = null)
-            => new DtoGenerator(naming, typeNames).Generate(doc.Components?.Schemas ?? new Dictionary<string, IOpenApiSchema>());
+        public IEnumerable<IJvmType> GenerateJavaDtos(INamingStrategy naming, TypeNameRegistry? typeNames = null, IGenerationLog? log = null)
+            => new DtoGenerator(naming, typeNames) {Log = log ?? NullGenerationLog.Instance}.Generate(doc.Components?.Schemas ?? new Dictionary<string, IOpenApiSchema>());
     }
 }

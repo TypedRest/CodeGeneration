@@ -94,6 +94,66 @@ public class DtoGeneratorFacts
             """.ReplaceLineEndings("\n"));
 
     [Fact]
+    public void MergesOneOfVariantsIntoOneInterface()
+    {
+        string content = Generate(("Pet", PetSample.Pet));
+
+        content.Should().Contain(
+            """
+            /** A pet. */
+            export interface Pet {
+              /** The kind of pet. */
+              petType: PetPetType;
+              name: string;
+              lives?: number;
+              barks?: boolean;
+            }
+            """.ReplaceLineEndings("\n"));
+        content.Should().Contain("export type PetPetType = \"cat\" | \"Dog\";");
+    }
+
+    [Fact]
+    public void MergesUnionsNestedInAllOfIntoOneInterface()
+    {
+        string content = Generate(("Combined", new OpenApiSchema
+        {
+            AllOf =
+            [
+                new OpenApiSchema
+                {
+                    OneOf =
+                    [
+                        new OpenApiSchema
+                        {
+                            Type = JsonSchemaType.Object,
+                            Properties = new Dictionary<string, IOpenApiSchema> {["cat"] = new OpenApiSchema {Type = JsonSchemaType.String}}
+                        },
+                        new OpenApiSchema
+                        {
+                            Type = JsonSchemaType.Object,
+                            Properties = new Dictionary<string, IOpenApiSchema> {["dog"] = new OpenApiSchema {Type = JsonSchemaType.String}}
+                        }
+                    ]
+                }
+            ]
+        }));
+
+        content.Should().Contain("cat?: string;");
+        content.Should().Contain("dog?: string;");
+    }
+
+    [Fact]
+    public void TreatsOneOfWithSingleReferenceAsThatReference()
+        => Generate(("Owner", new OpenApiSchema
+        {
+            Type = JsonSchemaType.Object,
+            Properties = new Dictionary<string, IOpenApiSchema>
+            {
+                ["cat"] = new OpenApiSchema {OneOf = new List<IOpenApiSchema> {PetSample.Cat}}
+            }
+        })).Should().Contain("cat?: Cat;");
+
+    [Fact]
     public void GeneratesStringEnumAsLiteralUnion()
         => Generate(("Priority", new OpenApiSchema
         {
