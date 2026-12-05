@@ -48,7 +48,7 @@ public static class InlineSchemas
                     // The element has to share the collection's entity type, so an inline element schema follows the collection's
                     // rather than getting a type of its own (which the endpoint builders would then report as a mismatch)
                     if (collection is {Schema: {} entitySchema, Element: {Schema: {} elementSchema} collectionElement}
-                     && elementSchema.GetReferenceId() == null && NeedsType(elementSchema))
+                     && elementSchema.NeedsOwnType())
                         collectionElement.Schema = entitySchema;
                     collection.Schema = Name(collection.Schema, path, singular: true);
                     break;
@@ -85,7 +85,7 @@ public static class InlineSchemas
         {
             if (schema == null) return null;
 
-            if (NeedsType(schema))
+            if (schema.NeedsOwnType())
                 return Hoist(schema, Candidates(path, suffix, singular));
 
             // A oneOf/anyOf wrapping an inline schema, e.g. a nullable inline enum, keeps wrapping it, by reference once it is named
@@ -118,8 +118,6 @@ public static class InlineSchemas
             }
         }
 
-        private static bool NeedsType(IOpenApiSchema schema)
-            => schema.IsInlineObject() || schema.IsInlineObjectComposition() || schema.IsInlineEnum() || schema.IsInlineUnion();
 
         /// <summary>
         /// Returns increasingly qualified names: the endpoint's own key, then prefixed with its parent's key, its grandparent's, and so on.

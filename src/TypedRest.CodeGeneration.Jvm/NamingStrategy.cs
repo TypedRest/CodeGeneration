@@ -78,7 +78,7 @@ public class NamingStrategy(string serviceName, string endpointPackage, string d
 
         var type = (schema.GetTypeIdentifier(), schema?.Format) switch
         {
-            _ when schema.IsAnyJsonType() || (schema != null && schema.IsScalarUnion()) => UntypedValueFallback,
+            _ when schema.IsAnyJsonType() || schema.IsScalarUnion() => UntypedValueFallback,
             _ when schema.IsEnumReference() => DtoType(schema.GetReferenceId()!),
             ("string", "date-time") => JvmIdentifier.OffsetDateTime,
             ("string", "date") => JvmIdentifier.LocalDate,

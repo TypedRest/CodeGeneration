@@ -17,13 +17,12 @@ public class DtoGenerator(INamingStrategy naming, LanguageVersion languageVersio
 
         // Create all builders first, so that types from the document claim their names before the types
         // generated for inline schemas, which get a number appended if their name is already taken
-        var builders = schemas.Select(x => DtoBuilder.For(x.Key, x.Value, naming, languageVersion, typeNames, jsonAttributes))
+        var builders = schemas.Select(x => DtoBuilder.For(x.Key, x.Value, naming, languageVersion, typeNames, jsonAttributes, Log))
                               .OfType<DtoBuilder>()
                               .ToList();
 
         foreach (var builder in builders)
         {
-            builder.Log = Log;
             foreach (var type in builder.BuildTypes())
                 yield return type;
         }

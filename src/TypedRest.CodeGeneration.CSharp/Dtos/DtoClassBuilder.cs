@@ -4,28 +4,44 @@ using TypedRest.CodeGeneration.Generation;
 
 namespace TypedRest.CodeGeneration.CSharp.Dtos;
 
-public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy naming, LanguageVersion languageVersion = LanguageVersion.Latest, TypeNameRegistry? typeNames = null, JsonAttributes? jsonAttributes = null)
-    : DtoBuilder(key, schema, naming, languageVersion, typeNames, jsonAttributes)
+public class DtoClassBuilder : DtoBuilder
 {
+    /// <summary>
+    /// Collects messages about aspects of the schema that the generated type cannot express.
+    /// </summary>
+    protected readonly IGenerationLog Log;
+
+    /// <summary>
+    /// The merged <c>oneOf</c>/<c>anyOf</c> variants of this type, if any.
+    /// </summary>
+    protected readonly SchemaUnion? Union;
+
     /// <summary>
     /// The properties of this type, including any merged in from inline <c>allOf</c> schemas.
     /// </summary>
-    protected readonly IReadOnlyDictionary<string, IOpenApiSchema> Properties = GetProperties(schema);
+    protected readonly IReadOnlyDictionary<string, IOpenApiSchema> Properties;
 
     /// <summary>
     /// The keys of the required properties, including any from inline <c>allOf</c> schemas.
     /// </summary>
-    protected readonly ICollection<string> RequiredProperties = GetRequiredProperties(schema);
+    protected readonly ICollection<string> RequiredProperties;
+
+    public DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy naming, LanguageVersion languageVersion = LanguageVersion.Latest, TypeNameRegistry? typeNames = null, JsonAttributes? jsonAttributes = null, IGenerationLog? log = null)
+        : base(key, schema, naming, languageVersion, typeNames, jsonAttributes)
+    {
+        Log = log ?? NullGenerationLog.Instance;
+        Union = SchemaUnion.Of(schema);
+
+        var sources = GetSources(schema, Union).ToList();
+        Properties = GetProperties(schema, sources);
+        RequiredProperties = new HashSet<string>(sources.SelectMany(x => x.Required ?? new HashSet<string>()));
+    }
 
     protected override ICSharpType BuildTypeInner()
     {
         var type = new CSharpClass(Identifier);
 
-        var union = SchemaUnion.Of(Schema);
-        foreach (string conflict in union?.Conflicts ?? [])
-            Log.Report(DtoMessages.UnionPropertyConflict(Identifier.Name, conflict));
-        if (union?.HasUnsupportedVariants == true)
-            Log.Report(DtoMessages.UnsupportedUnionVariants(Identifier.Name));
+        Union?.ReportTo(Log, Identifier.Name);
 
         // A single $ref in allOf becomes the base class; its properties are inherited rather than repeated
         if (GetBaseSchema(Schema).GetReferenceId() is {} baseId)
@@ -51,32 +67,39 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
     /// Returns the <c>allOf</c> entry to use as the base class. C# has no multiple inheritance, so any
     /// additional <c>$ref</c> entries are flattened into this type instead.
     /// </summary>
+    /// <remarks>A reference to a component that only wraps another one (e.g. to make it nullable) gets no class of its own, so the class it wraps becomes the base.</remarks>
     private static IOpenApiSchema? GetBaseSchema(IOpenApiSchema schema)
-        => schema.AllOf?.FirstOrDefault(x => x.GetReferenceId() is {Length: > 0});
+        => GetAllOf(schema).FirstOrDefault(x => x.IsObjectTypeReference());
+
+    /// <summary>
+    /// Returns the <c>allOf</c> entries of the <paramref name="schema"/>, with references to wrapper components resolved to what they wrap.
+    /// </summary>
+    private static IEnumerable<IOpenApiSchema> GetAllOf(IOpenApiSchema schema)
+        => (schema.AllOf ?? []).Select(x => x.ResolveWrapperReference());
 
     /// <summary>
     /// Returns the schemas contributing properties to this type: the schema itself, every <c>allOf</c> entry
     /// except the one used as the base class, and the merged <c>oneOf</c>/<c>anyOf</c> variants.
     /// </summary>
-    private static IEnumerable<IOpenApiSchema> GetSources(IOpenApiSchema schema)
+    private static IEnumerable<IOpenApiSchema> GetSources(IOpenApiSchema schema, SchemaUnion? union)
     {
         var baseSchema = GetBaseSchema(schema);
 
         yield return schema;
-        foreach (var source in schema.AllOf ?? [])
+        foreach (var source in GetAllOf(schema))
         {
             if (source != baseSchema) yield return source;
         }
 
-        if (SchemaUnion.Of(schema) is {} union) yield return union.Schema;
+        if (union != null) yield return union.Schema;
     }
 
-    private static IReadOnlyDictionary<string, IOpenApiSchema> GetProperties(IOpenApiSchema schema)
+    private static IReadOnlyDictionary<string, IOpenApiSchema> GetProperties(IOpenApiSchema schema, IEnumerable<IOpenApiSchema> sources)
     {
         var inherited = GetInheritedPropertyKeys(schema);
 
         var result = new Dictionary<string, IOpenApiSchema>();
-        foreach (var source in GetSources(schema))
+        foreach (var source in sources)
         {
             foreach ((string key, var value) in source.Properties ?? new Dictionary<string, IOpenApiSchema>())
             {
@@ -98,14 +121,11 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
              baseSchema != null && visited.Add(baseSchema.GetReferenceId()!);
              baseSchema = GetBaseSchema(baseSchema))
         {
-            foreach (var source in GetSources(baseSchema))
+            foreach (var source in GetSources(baseSchema, SchemaUnion.Of(baseSchema)))
                 result.UnionWith(source.Properties?.Keys ?? []);
         }
         return result;
     }
-
-    private static ICollection<string> GetRequiredProperties(IOpenApiSchema schema)
-        => new HashSet<string>(GetSources(schema).SelectMany(x => x.Required ?? new HashSet<string>()));
 
     protected virtual CSharpProperty BuildProperty(string key, IOpenApiSchema? schema)
     {
@@ -161,8 +181,8 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
             return AddChildType(new DtoEnumBuilder(ChildKey(nameHint), schema, Naming, LanguageVersion, TypeNames, Json));
 
         // Inline object, inline allOf composition, or inline oneOf/anyOf whose variants get merged into one class
-        if (schema.IsInlineObject() || schema.IsInlineObjectComposition() || schema.IsInlineUnion())
-            return AddChildType(new DtoClassBuilder(ChildKey(nameHint), schema, Naming, LanguageVersion, TypeNames, Json));
+        if (schema.NeedsOwnType())
+            return AddChildType(new DtoClassBuilder(ChildKey(nameHint), schema, Naming, LanguageVersion, TypeNames, Json, Log));
 
         // Array of inline enums/objects
         if (schema.Is(JsonSchemaType.Array) && schema.Items is {} items && NeedsChildType(items))
@@ -179,8 +199,7 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
     /// Indicates whether a schema is inlined rather than referenced and therefore needs a type generated for it.
     /// </summary>
     private static bool NeedsChildType(IOpenApiSchema schema)
-        => schema.IsInlineEnum() || schema.IsInlineObject() || schema.IsInlineObjectComposition() || schema.IsInlineUnion()
-        || (schema.GetInlineWrappedSchema() is {} wrapped && NeedsChildType(wrapped));
+        => schema.NeedsOwnType() || (schema.GetInlineWrappedSchema() is {} wrapped && NeedsChildType(wrapped));
 
     /// <summary>
     /// Prefixes a child type's key with this type's name, so that e.g. two classes with an inline
@@ -191,7 +210,6 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
 
     private CSharpIdentifier AddChildType(DtoBuilder builder)
     {
-        builder.Log = Log;
         var types = builder.BuildTypes().ToList();
         ChildTypes.AddRange(types);
         return types[0].Identifier;

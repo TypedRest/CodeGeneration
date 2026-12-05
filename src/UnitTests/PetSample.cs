@@ -41,11 +41,41 @@ public static class PetSample
                 }
             }
         };
+        doc.Components.Schemas["NullableCat"] = new OpenApiSchema
+        {
+            AnyOf = [new OpenApiSchemaReference("Cat", doc), new OpenApiSchema {Type = JsonSchemaType.Null}]
+        };
+        doc.Components.Schemas["MaybeName"] = new OpenApiSchema
+        {
+            AnyOf = [new OpenApiSchema {Type = JsonSchemaType.String}, new OpenApiSchema {Type = JsonSchemaType.Null}]
+        };
         doc.RegisterComponents();
         return doc;
     }
 
     public static IOpenApiSchema Cat => new OpenApiSchemaReference("Cat", Document);
+
+    /// <summary>
+    /// A <see cref="Cat"/> or <c>null</c>. Gets no type of its own; references to it map to <c>Cat</c>.
+    /// </summary>
+    public static IOpenApiSchema NullableCat => new OpenApiSchemaReference("NullableCat", Document);
+
+    /// <summary>
+    /// A string or <c>null</c>, as a component of its own.
+    /// </summary>
+    public static IOpenApiSchema MaybeName => new OpenApiSchemaReference("MaybeName", Document);
+
+    /// <summary>
+    /// A schema extending <see cref="NullableCat"/> with an extra property.
+    /// </summary>
+    public static OpenApiSchema Kitten => new()
+    {
+        AllOf =
+        [
+            NullableCat,
+            new OpenApiSchema {Type = JsonSchemaType.Object, Properties = new Dictionary<string, IOpenApiSchema> {["age"] = new OpenApiSchema {Type = JsonSchemaType.Integer}}}
+        ]
+    };
 
     public static IOpenApiSchema Dog => new OpenApiSchemaReference("Dog", Document);
 

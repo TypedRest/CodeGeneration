@@ -56,6 +56,26 @@ public class DtoGeneratorFacts
     }
 
     [Fact]
+    public void GeneratesNoTypesForComponentsWrappingOtherTypes()
+    {
+        _generator.Generate(new Dictionary<string, IOpenApiSchema>
+        {
+            ["nullableString"] = new OpenApiSchema {AnyOf = [new OpenApiSchema {Type = JsonSchemaType.String}, new OpenApiSchema {Type = JsonSchemaType.Null}]},
+            ["id"] = new OpenApiSchema {OneOf = [new OpenApiSchema {Type = JsonSchemaType.String}, new OpenApiSchema {Type = JsonSchemaType.Integer}]},
+            ["anything"] = new OpenApiSchema {Type = OpenApiSchemaExtensions.AnyJsonType}
+        }).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void GeneratesEnumForComponentWrappingInlineEnum()
+    {
+        _generator.Generate(new Dictionary<string, IOpenApiSchema>
+        {
+            ["myEnum"] = new OpenApiSchema {AnyOf = [_enumSchema, new OpenApiSchema {Type = JsonSchemaType.Null}]}
+        }).Should().BeEquivalentTo([_dtoEnum]);
+    }
+
+    [Fact]
     public void GeneratesTypesForInlineSchemasWrappedInAnyOf()
     {
         var generated = _generator.Generate(new Dictionary<string, IOpenApiSchema>
@@ -240,6 +260,16 @@ public class DtoGeneratorFacts
 
         owner.Select(x => x.Identifier.Name).Should().Equal("Owner", "OwnerPet", "OwnerPetPetType");
         owner.OfType<CSharpClass>().First().Properties.Single().Type.Should().BeEquivalentTo(new CSharpIdentifier("MyNamespace", "OwnerPet").ToNullable());
+    }
+
+    [Fact]
+    public void ExtendsWhatAWrapperComponentInAllOfWraps()
+    {
+        var kitten = _generator.Generate(new Dictionary<string, IOpenApiSchema> {["kitten"] = PetSample.Kitten})
+                               .OfType<CSharpClass>().Single();
+
+        kitten.BaseConstructor!.Type.Should().BeEquivalentTo(new CSharpIdentifier("MyNamespace", "Cat"));
+        kitten.Properties.Select(x => x.Name).Should().Equal("Age");
     }
 
     [Fact]

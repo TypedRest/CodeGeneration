@@ -271,6 +271,20 @@ public class NamingStrategyFacts
     }
 
     [Fact]
+    public void TypeForReferenceToWrappedInlineEnumKeepsComponentType()
+    {
+        var doc = new OpenApiDocument {Components = new OpenApiComponents {Schemas = new Dictionary<string, IOpenApiSchema>()}};
+        doc.AddComponent("Status", new OpenApiSchema
+        {
+            AnyOf = [new OpenApiSchema {Type = JsonSchemaType.String, Enum = new List<JsonNode> {"on", "off"}}, new OpenApiSchema {Type = JsonSchemaType.Null}]
+        });
+
+        _namingStrategy
+           .TypeFor(new OpenApiSchemaReference("Status", doc), nullableReferenceTypes: false)
+           .Should().BeEquivalentTo(new CSharpIdentifier("MyNamespace", "Status").ToNullable());
+    }
+
+    [Fact]
     public void TypeForUntypedObjectDefaultsToJObject()
     {
         _namingStrategy

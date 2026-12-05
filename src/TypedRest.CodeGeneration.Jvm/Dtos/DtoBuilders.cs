@@ -27,18 +27,14 @@ public abstract class DtoBuilder(string key, IOpenApiSchema schema, INamingStrat
     /// <summary>Types generated for schemas inlined into this one.</summary>
     protected readonly List<IJvmType> ChildTypes = [];
 
-    /// <summary>Collects messages about aspects of the schema that the generated type cannot express.</summary>
-    public IGenerationLog Log { get; set; } = NullGenerationLog.Instance;
-
     /// <summary>
     /// Returns the builder for <paramref name="schema"/>, or <c>null</c> if it needs no type of its own.
     /// </summary>
-    public static DtoBuilder? For(string key, IOpenApiSchema schema, INamingStrategy naming, TypeNameRegistry? typeNames = null)
-        => (schema.GetTypeIdentifier() ?? "object") switch
+    public static DtoBuilder? For(string key, IOpenApiSchema schema, INamingStrategy naming, TypeNameRegistry? typeNames = null, IGenerationLog? log = null)
+        => schema.GetComponentTypeSchema() is not {} target ? null : (target.GetTypeIdentifier() ?? "object") switch
         {
-            "object" => new DtoClassBuilder(key, schema, naming, typeNames),
-            "string" when schema.Enum is {Count: > 0} => new DtoEnumBuilder(key, schema, naming, typeNames),
-            "integer" when schema.Enum is {Count: > 0} => new DtoEnumBuilder(key, schema, naming, typeNames),
+            "object" => new DtoClassBuilder(key, target, naming, typeNames, log),
+            "string" or "integer" when target.Enum is {Count: > 0} => new DtoEnumBuilder(key, target, naming, typeNames),
             _ => null
         };
 
@@ -71,29 +67,49 @@ public abstract class DtoBuilder(string key, IOpenApiSchema schema, INamingStrat
 /// <summary>
 /// Builds a DTO for an object schema.
 /// </summary>
-public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy naming, TypeNameRegistry? typeNames = null)
-    : DtoBuilder(key, schema, naming, typeNames)
+public class DtoClassBuilder : DtoBuilder
 {
+    /// <summary>Collects messages about aspects of the schema that the generated type cannot express.</summary>
+    protected readonly IGenerationLog Log;
+
+    /// <summary>The merged <c>oneOf</c>/<c>anyOf</c> variants of this type, if any.</summary>
+    protected readonly SchemaUnion? Union;
+
     /// <summary>
     /// The properties of this type, including any merged in from <c>allOf</c> schemas.
     /// </summary>
-    protected readonly IReadOnlyDictionary<string, IOpenApiSchema> Properties = GetProperties(schema);
+    protected readonly IReadOnlyDictionary<string, IOpenApiSchema> Properties;
 
     /// <summary>
     /// The keys of the required properties, including any from <c>allOf</c> schemas.
     /// </summary>
-    protected readonly ICollection<string> RequiredProperties = GetRequiredProperties(schema);
+    protected readonly ICollection<string> RequiredProperties;
+
+    /// <summary>
+    /// Creates a builder for an object schema.
+    /// </summary>
+    /// <param name="key">The key of the schema in the document.</param>
+    /// <param name="schema">The schema to build a type for.</param>
+    /// <param name="naming">Decides what the generated type is called.</param>
+    /// <param name="typeNames">Keeps the generated names from colliding.</param>
+    /// <param name="log">Collects messages about aspects of the schema that the generated type cannot express.</param>
+    public DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy naming, TypeNameRegistry? typeNames = null, IGenerationLog? log = null)
+        : base(key, schema, naming, typeNames)
+    {
+        Log = log ?? NullGenerationLog.Instance;
+        Union = SchemaUnion.Of(schema);
+
+        var sources = GetSources(schema, Union).ToList();
+        Properties = GetProperties(sources);
+        RequiredProperties = new HashSet<string>(sources.SelectMany(x => x.Required ?? new HashSet<string>()));
+    }
 
     /// <inheritdoc/>
     protected override IJvmType BuildTypeInner()
     {
         var type = new JvmDto(Identifier);
 
-        var union = SchemaUnion.Of(Schema);
-        foreach (string conflict in union?.Conflicts ?? [])
-            Log.Report(DtoMessages.UnionPropertyConflict(Identifier.Name, conflict));
-        if (union?.HasUnsupportedVariants == true)
-            Log.Report(DtoMessages.UnsupportedUnionVariants(Identifier.Name));
+        Union?.ReportTo(Log, Identifier.Name);
 
         foreach ((string propKey, var propSchema) in Properties)
             type.Properties.Add(BuildProperty(propKey, propSchema));
@@ -106,38 +122,37 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
     /// entry and the merged <c>oneOf</c>/<c>anyOf</c> variants.
     /// </summary>
     /// <param name="schema">The schema to get the sources of.</param>
+    /// <param name="union">The merged <c>oneOf</c>/<c>anyOf</c> variants of the <paramref name="schema"/>, if any.</param>
     /// <param name="visited">The referenced components already flattened, to guard against cycles.</param>
-    private static IEnumerable<IOpenApiSchema> GetSources(IOpenApiSchema schema, ISet<string>? visited = null)
+    private static IEnumerable<IOpenApiSchema> GetSources(IOpenApiSchema schema, SchemaUnion? union, ISet<string>? visited = null)
     {
         yield return schema;
-        foreach (var source in schema.AllOf ?? [])
+        // A reference to a component that only wraps another one (e.g. to make it nullable) flattens what it wraps
+        foreach (var source in (schema.AllOf ?? []).Select(x => x.ResolveWrapperReference()))
         {
             if (source.GetReferenceId() is {Length: > 0} id)
             {
                 visited ??= new HashSet<string>();
                 if (!visited.Add(id)) continue;
-                foreach (var nested in GetSources(source, visited))
+                foreach (var nested in GetSources(source, SchemaUnion.Of(source), visited))
                     yield return nested;
             }
             else yield return source;
         }
 
-        if (SchemaUnion.Of(schema) is {} union) yield return union.Schema;
+        if (union != null) yield return union.Schema;
     }
 
-    private static IReadOnlyDictionary<string, IOpenApiSchema> GetProperties(IOpenApiSchema schema)
+    private static IReadOnlyDictionary<string, IOpenApiSchema> GetProperties(IEnumerable<IOpenApiSchema> sources)
     {
         var result = new Dictionary<string, IOpenApiSchema>();
-        foreach (var source in GetSources(schema))
+        foreach (var source in sources)
         {
             foreach ((string key, var value) in source.Properties ?? new Dictionary<string, IOpenApiSchema>())
                 result[key] = value;
         }
         return result;
     }
-
-    private static ICollection<string> GetRequiredProperties(IOpenApiSchema schema)
-        => new HashSet<string>(GetSources(schema).SelectMany(x => x.Required ?? new HashSet<string>()));
 
     /// <summary>
     /// Builds one property of the DTO.
@@ -179,8 +194,8 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
             return AddChildType(new DtoEnumBuilder(ChildKey(nameHint), schema, Naming, TypeNames));
 
         // Inline object, inline allOf composition, or inline oneOf/anyOf whose variants get merged into one class
-        if (schema.IsInlineObject() || schema.IsInlineObjectComposition() || schema.IsInlineUnion())
-            return AddChildType(new DtoClassBuilder(ChildKey(nameHint), schema, Naming, TypeNames));
+        if (schema.NeedsOwnType())
+            return AddChildType(new DtoClassBuilder(ChildKey(nameHint), schema, Naming, TypeNames, Log));
 
         // Array of inline enums/objects
         if (schema.Is(JsonSchemaType.Array) && schema.Items is {} items && NeedsChildType(items))
@@ -197,8 +212,7 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
     /// Indicates whether a schema is inlined rather than referenced and therefore needs a type generated for it.
     /// </summary>
     private static bool NeedsChildType(IOpenApiSchema schema)
-        => schema.IsInlineEnum() || schema.IsInlineObject() || schema.IsInlineObjectComposition() || schema.IsInlineUnion()
-        || (schema.GetInlineWrappedSchema() is {} wrapped && NeedsChildType(wrapped));
+        => schema.NeedsOwnType() || (schema.GetInlineWrappedSchema() is {} wrapped && NeedsChildType(wrapped));
 
     /// <summary>
     /// Prefixes a child type's key with this type's name, so that e.g. two DTOs with an inline <c>status</c> enum
@@ -209,7 +223,6 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
 
     private JvmIdentifier AddChildType(DtoBuilder builder)
     {
-        builder.Log = Log;
         var types = builder.BuildTypes().ToList();
         ChildTypes.AddRange(types);
         return types[0].Identifier;

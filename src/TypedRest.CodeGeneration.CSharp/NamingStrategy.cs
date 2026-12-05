@@ -76,7 +76,7 @@ public class NamingStrategy(string serviceName, string endpointNamespace, string
 
         var type = (schema.GetTypeIdentifier(), schema?.Format) switch
         {
-            _ when schema.IsAnyJsonType() || (schema != null && schema.IsScalarUnion()) => UntypedValueFallback,
+            _ when schema.IsAnyJsonType() || schema.IsScalarUnion() => UntypedValueFallback,
             _ when schema.IsEnumReference() => DtoType(schema.GetReferenceId()!),
             ("string", "uri") => CSharpIdentifier.Uri,
             ("string", "uuid" or "guid") => Guid,

@@ -30,17 +30,11 @@ public abstract class DtoBuilder(string key, IOpenApiSchema schema, INamingStrat
     /// </summary>
     protected bool NullableReferenceTypes => LanguageVersion >= LanguageVersion.CSharp8;
 
-    /// <summary>
-    /// Collects messages about aspects of the schema that the generated type cannot express.
-    /// </summary>
-    public IGenerationLog Log { get; set; } = NullGenerationLog.Instance;
-
-    public static DtoBuilder? For(string key, IOpenApiSchema schema, INamingStrategy naming, LanguageVersion languageVersion = LanguageVersion.Latest, TypeNameRegistry? typeNames = null, JsonAttributes? jsonAttributes = null)
-        => (schema.GetTypeIdentifier() ?? "object") switch
+    public static DtoBuilder? For(string key, IOpenApiSchema schema, INamingStrategy naming, LanguageVersion languageVersion = LanguageVersion.Latest, TypeNameRegistry? typeNames = null, JsonAttributes? jsonAttributes = null, IGenerationLog? log = null)
+        => schema.GetComponentTypeSchema() is not {} target ? null : (target.GetTypeIdentifier() ?? "object") switch
         {
-            "object" => new DtoClassBuilder(key, schema, naming, languageVersion, typeNames, jsonAttributes),
-            "string" when schema.Enum is {Count: > 0} => new DtoEnumBuilder(key, schema, naming, languageVersion, typeNames, jsonAttributes),
-            "integer" when schema.Enum is {Count: > 0} => new DtoEnumBuilder(key, schema, naming, languageVersion, typeNames, jsonAttributes),
+            "object" => new DtoClassBuilder(key, target, naming, languageVersion, typeNames, jsonAttributes, log),
+            "string" or "integer" when target.Enum is {Count: > 0} => new DtoEnumBuilder(key, target, naming, languageVersion, typeNames, jsonAttributes),
             _ => null
         };
 

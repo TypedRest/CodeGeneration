@@ -26,6 +26,14 @@ public class DtoBuilderFacts
     }
 
     [Fact]
+    public void FlattensWhatAWrapperComponentInAllOfWraps()
+        => new DtoGenerator(new KotlinGenerationOptions("MyService").NamingStrategy())
+          .Generate(new Dictionary<string, IOpenApiSchema> {["kitten"] = PetSample.Kitten})
+          .OfType<JvmDto>()
+          .Single()
+          .Properties.Select(x => x.WireName).Should().BeEquivalentTo("petType", "name", "lives", "age");
+
+    [Fact]
     public void FlattensUnionsOfReferencedAllOfSources()
     {
         var doc = new OpenApiDocument
