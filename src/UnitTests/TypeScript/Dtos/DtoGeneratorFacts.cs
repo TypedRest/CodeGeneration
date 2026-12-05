@@ -130,6 +130,44 @@ public class DtoGeneratorFacts
     }
 
     [Fact]
+    public void KeepsRedeclaredPropertiesRequiredByBaseInterface()
+    {
+        var doc = new OpenApiDocument {Components = new OpenApiComponents {Schemas = new Dictionary<string, IOpenApiSchema>()}};
+        doc.AddComponent("Base", new OpenApiSchema
+        {
+            Type = JsonSchemaType.Object,
+            Required = new HashSet<string> {"name"},
+            Properties = new Dictionary<string, IOpenApiSchema> {["name"] = new OpenApiSchema {Type = JsonSchemaType.String}}
+        });
+        doc.AddComponent("Middle", new OpenApiSchema {AllOf = new List<IOpenApiSchema> {new OpenApiSchemaReference("Base", doc)}});
+
+        // An optional redeclaration would not be assignable to the required base property (TS2430), also via an intermediate interface
+        Generate(("Derived", new OpenApiSchema
+        {
+            AllOf = new List<IOpenApiSchema>
+            {
+                new OpenApiSchemaReference("Middle", doc),
+                new OpenApiSchema
+                {
+                    Type = JsonSchemaType.Object,
+                    Properties = new Dictionary<string, IOpenApiSchema>
+                    {
+                        ["name"] = new OpenApiSchema {Type = JsonSchemaType.String, Description = "The name, documented again."},
+                        ["extra"] = new OpenApiSchema {Type = JsonSchemaType.String}
+                    }
+                }
+            }
+        })).Should().Contain(
+            """
+            export interface Derived extends Middle {
+              /** The name, documented again. */
+              name: string;
+              extra?: string;
+            }
+            """.ReplaceLineEndings("\n"));
+    }
+
+    [Fact]
     public void MergesOneOfVariantsIntoOneInterface()
     {
         string content = Generate(("Pet", PetSample.Pet));
