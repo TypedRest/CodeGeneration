@@ -51,8 +51,15 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
     /// Returns the <c>allOf</c> entry to use as the base class. C# has no multiple inheritance, so any
     /// additional <c>$ref</c> entries are flattened into this type instead.
     /// </summary>
+    /// <remarks>A reference to a component that only wraps another one (e.g. to make it nullable) gets no class of its own, so the class it wraps becomes the base.</remarks>
     private static IOpenApiSchema? GetBaseSchema(IOpenApiSchema schema)
-        => schema.AllOf?.FirstOrDefault(x => x.GetReferenceId() is {Length: > 0});
+        => GetAllOf(schema).FirstOrDefault(x => x.IsObjectTypeReference());
+
+    /// <summary>
+    /// Returns the <c>allOf</c> entries of the <paramref name="schema"/>, with references to wrapper components resolved to what they wrap.
+    /// </summary>
+    private static IEnumerable<IOpenApiSchema> GetAllOf(IOpenApiSchema schema)
+        => (schema.AllOf ?? []).Select(x => x.ResolveWrapperReference());
 
     /// <summary>
     /// Returns the schemas contributing properties to this type: the schema itself, every <c>allOf</c> entry
@@ -63,7 +70,7 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
         var baseSchema = GetBaseSchema(schema);
 
         yield return schema;
-        foreach (var source in schema.AllOf ?? [])
+        foreach (var source in GetAllOf(schema))
         {
             if (source != baseSchema) yield return source;
         }

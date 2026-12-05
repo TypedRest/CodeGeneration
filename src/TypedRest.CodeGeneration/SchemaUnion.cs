@@ -58,7 +58,7 @@ public sealed class SchemaUnion
             foreach (var source in schema.AllOf ?? [])
             {
                 if (includeAllOfReferences || source.GetReferenceId() == null)
-                    result.MergeConjunctive(Normalize(source, activeReferences, includeAllOfReferences));
+                    result.MergeConjunctive(Normalize(source.ResolveWrapperReference(), activeReferences, includeAllOfReferences));
             }
 
             if (schema.IsUnion())
@@ -82,7 +82,7 @@ public sealed class SchemaUnion
         {
             SchemaUnion normalized;
             if (IsObject(variant))
-                normalized = Normalize(variant, activeReferences, includeAllOfReferences: true);
+                normalized = Normalize(ResolveWrapper(variant), activeReferences, includeAllOfReferences: true);
             else
             {
                 normalized = new SchemaUnion();
@@ -107,11 +107,23 @@ public sealed class SchemaUnion
         return result;
     }
 
-    private void Add(string key, IOpenApiSchema property)
+    /// <summary>
+    /// Adds a declaration of the property <paramref name="key"/>, merging it with any earlier one.
+    /// </summary>
+    /// <param name="key">The key of the property.</param>
+    /// <param name="property">The schema of the property.</param>
+    /// <param name="conjunctive">Whether a value has to match both declarations (e.g. <c>allOf</c>) rather than either one (<c>oneOf</c>/<c>anyOf</c>),
+    /// in which case the narrower declaration wins instead of the two conflicting.</param>
+    private void Add(string key, IOpenApiSchema property, bool conjunctive = false)
     {
         var properties = Schema.Properties!;
         if (!properties.TryGetValue(key, out var existing))
             properties[key] = property;
+        else if (conjunctive && Conflicts.Contains(key) && !IsFreeForm(property))
+        {
+            properties[key] = property;
+            Conflicts.Remove(key);
+        }
         else if (Conflicts.Contains(key))
         {
             if (existing.IsAnyJsonType() && property.IsNullable() && !existing.IsNullable())
@@ -121,6 +133,8 @@ public sealed class SchemaUnion
             properties[key] = MergeCompatible(existing, property);
         else if (MergeEnums(existing, property) is {} merged)
             properties[key] = merged;
+        else if (conjunctive && Narrower(existing, property) is {} narrower)
+            properties[key] = narrower;
         else
         {
             var type = OpenApiSchemaExtensions.AnyJsonType;
@@ -130,19 +144,23 @@ public sealed class SchemaUnion
         }
     }
 
-    private void MergeProperties(SchemaUnion other)
+    /// <param name="other">The merged schema to add the properties of.</param>
+    /// <param name="conjunctive">Whether a value has to match both this and <paramref name="other"/> rather than either one (see <see cref="Add"/>).</param>
+    private void MergeProperties(SchemaUnion other, bool conjunctive = false)
     {
         foreach ((string key, var property) in other.Schema.Properties!)
         {
             if (other._discriminators.Contains(key))
                 SetDiscriminator(key, property);
             else if (!_discriminators.Contains(key)) // A discriminator keeps its enum over other declarations of the property
-                Add(key, property);
+                Add(key, property, conjunctive);
         }
 
         foreach (string conflict in other.Conflicts)
         {
-            if (!Conflicts.Contains(conflict) && !_discriminators.Contains(conflict)) Conflicts.Add(conflict);
+            // In a conjunction, a declaration on this side may have narrowed the conflicting ones down to a single type
+            bool resolved = conjunctive && !ReferenceEquals(Schema.Properties![conflict], other.Schema.Properties![conflict]);
+            if (!resolved && !Conflicts.Contains(conflict) && !_discriminators.Contains(conflict)) Conflicts.Add(conflict);
         }
         HasUnsupportedVariants |= other.HasUnsupportedVariants;
     }
@@ -168,7 +186,7 @@ public sealed class SchemaUnion
 
     private void MergeConjunctive(SchemaUnion other)
     {
-        MergeProperties(other);
+        MergeProperties(other, conjunctive: true);
         Schema.Required!.UnionWith(other.Schema.Required!);
     }
 
@@ -191,7 +209,7 @@ public sealed class SchemaUnion
 
         string? description = variants.Select(x =>
         {
-            var properties = Normalize(x, new HashSet<string>(), includeAllOfReferences: true).Schema.Properties!;
+            var properties = Normalize(ResolveWrapper(x), new HashSet<string>(), includeAllOfReferences: true).Schema.Properties!;
             return properties.TryGetValue(propertyName, out var property) ? property.Description : null;
         }).FirstOrDefault(x => x != null);
 
@@ -201,10 +219,20 @@ public sealed class SchemaUnion
     }
 
     /// <summary>
-    /// Indicates whether a variant can contribute properties. Variants with a primitive type cannot be represented by the merged type.
+    /// Indicates whether a variant can contribute properties. Variants with a primitive type cannot be represented by the merged type,
+    /// including references to components that map to one, such as a nullable string or a union of primitives.
     /// </summary>
     private static bool IsObject(IOpenApiSchema variant)
-        => variant.GetTypeIdentifier() is null or "object";
+        => ResolveWrapper(variant).GetComponentTypeSchema() is {} target
+        && target.GetTypeIdentifier() is null or "object";
+
+    /// <summary>
+    /// Resolves a variant or <c>allOf</c> entry that only wraps a reference, inline or as a component of its own
+    /// (e.g. <c>anyOf: [{$ref: Pet}, {type: 'null'}]</c>), to the reference it wraps.
+    /// </summary>
+    private static IOpenApiSchema ResolveWrapper(IOpenApiSchema schema)
+        => (schema.GetReferenceId() == null && schema.GetWrappedSchema() is {} wrapped && wrapped.GetReferenceId() != null ? wrapped : schema)
+           .ResolveWrapperReference();
 
     /// <summary>
     /// Indicates whether two property schemas map to the same type in every target language.
@@ -262,10 +290,24 @@ public sealed class SchemaUnion
             };
         }
 
-        IOpenApiSchema? items = a.Items is {} aItems && b.Items is {} bItems
+        if (!ReferenceEquals(aTarget, a))
+        {
+            // A oneOf/anyOf wrapper has no type of its own to add null to, so merge what it wraps and wrap that again
+            var inner = MergeCompatible(aTarget, bTarget);
+            if (ReferenceEquals(inner, aTarget) && nullable == a.IsNullable()) return a;
+
+            return new OpenApiSchema
+            {
+                AnyOf = nullable ? [inner, new OpenApiSchema {Type = JsonSchemaType.Null}] : [inner],
+                Description = a.Description ?? b.Description,
+                Deprecated = a.Deprecated
+            };
+        }
+
+        IOpenApiSchema? items = a.Items is {} aItems && bTarget.Items is {} bItems
             ? MergeCompatible(aItems, bItems)
             : a.Items;
-        IOpenApiSchema? additionalProperties = a.AdditionalProperties is {} aValues && b.AdditionalProperties is {} bValues
+        IOpenApiSchema? additionalProperties = a.AdditionalProperties is {} aValues && bTarget.AdditionalProperties is {} bValues
             ? MergeCompatible(aValues, bValues)
             : a.AdditionalProperties;
 
@@ -279,6 +321,46 @@ public sealed class SchemaUnion
         merged.AdditionalProperties = additionalProperties;
         return merged;
     }
+
+    /// <summary>
+    /// Returns whichever of two property schemas only accepts values the other one accepts too, e.g. an enum over a plain
+    /// string, a <c>format</c> over none, or anything typed over an untyped value.
+    /// </summary>
+    /// <returns>The narrower schema; <c>null</c> if neither narrows the other.</returns>
+    private static IOpenApiSchema? Narrower(IOpenApiSchema a, IOpenApiSchema b)
+        => Narrows(b, a) ? b : Narrows(a, b) ? a : null;
+
+    /// <summary>
+    /// Indicates whether <paramref name="narrow"/> only accepts values <paramref name="broad"/> accepts too, and is more specific about them.
+    /// </summary>
+    private static bool Narrows(IOpenApiSchema narrow, IOpenApiSchema broad)
+    {
+        var n = narrow.GetWrappedSchema() ?? narrow;
+        var w = broad.GetWrappedSchema() ?? broad;
+
+        if (IsFreeForm(w)) return !IsFreeForm(n);
+
+        // Only plain primitives can be narrowed down; objects, references and enums are as specific as they get
+        if (w.GetReferenceId() != null || w.Enum is {Count: > 0}) return false;
+        if (w.GetTypeIdentifier() is not ("string" or "integer" or "number" or "boolean") || n.GetTypeIdentifier() != w.GetTypeIdentifier()) return false;
+        if (w.Format != null && n.Format != w.Format) return false;
+
+        return n.Enum is {Count: > 0} || (w.Format == null && n.Format != null);
+    }
+
+    /// <summary>
+    /// Indicates whether a property schema accepts any JSON value, either explicitly or by not constraining it at all (<c>{}</c>).
+    /// </summary>
+    private static bool IsFreeForm(IOpenApiSchema schema)
+        => schema.IsAnyJsonType()
+        || (schema.Type is null
+         && schema.GetReferenceId() == null
+         && schema.Properties is not {Count: > 0}
+         && schema.AllOf is not {Count: > 0}
+         && schema.GetUnionVariants().Count == 0
+         && schema.Enum is not {Count: > 0}
+         && schema.Items == null
+         && schema.AdditionalProperties == null);
 
     /// <summary>
     /// Creates a copy of <paramref name="schema"/> that can be modified without affecting the original.

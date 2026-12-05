@@ -94,6 +94,42 @@ public class DtoGeneratorFacts
             """.ReplaceLineEndings("\n"));
 
     [Fact]
+    public void LeavesOutMergedVariantPropertiesTheBaseInterfaceDeclares()
+    {
+        var doc = new OpenApiDocument {Components = new OpenApiComponents {Schemas = new Dictionary<string, IOpenApiSchema>()}};
+        doc.AddComponent("Base", new OpenApiSchema
+        {
+            Type = JsonSchemaType.Object,
+            Required = new HashSet<string> {"name"},
+            Properties = new Dictionary<string, IOpenApiSchema> {["name"] = new OpenApiSchema {Type = JsonSchemaType.String}}
+        });
+
+        Generate(("Derived", new OpenApiSchema
+        {
+            AllOf = new List<IOpenApiSchema> {new OpenApiSchemaReference("Base", doc)},
+            OneOf = new List<IOpenApiSchema>
+            {
+                new OpenApiSchema
+                {
+                    Type = JsonSchemaType.Object,
+                    Required = new HashSet<string> {"name"},
+                    Properties = new Dictionary<string, IOpenApiSchema> {["name"] = new OpenApiSchema {Type = JsonSchemaType.String}, ["lives"] = new OpenApiSchema {Type = JsonSchemaType.Integer}}
+                },
+                new OpenApiSchema
+                {
+                    Type = JsonSchemaType.Object,
+                    Properties = new Dictionary<string, IOpenApiSchema> {["name"] = new OpenApiSchema {Type = JsonSchemaType.String}}
+                }
+            }
+        })).Should().Contain(
+            """
+            export interface Derived extends Base {
+              lives?: number;
+            }
+            """.ReplaceLineEndings("\n"));
+    }
+
+    [Fact]
     public void MergesOneOfVariantsIntoOneInterface()
     {
         string content = Generate(("Pet", PetSample.Pet));
@@ -141,6 +177,10 @@ public class DtoGeneratorFacts
         content.Should().Contain("cat?: string;");
         content.Should().Contain("dog?: string;");
     }
+
+    [Fact]
+    public void ExtendsWhatAWrapperComponentInAllOfWraps()
+        => Generate(("Kitten", PetSample.Kitten)).Should().Contain("export interface Kitten extends Cat {");
 
     [Fact]
     public void TreatsOneOfWithSingleReferenceAsThatReference()

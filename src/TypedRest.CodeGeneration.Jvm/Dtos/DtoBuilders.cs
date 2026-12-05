@@ -34,11 +34,10 @@ public abstract class DtoBuilder(string key, IOpenApiSchema schema, INamingStrat
     /// Returns the builder for <paramref name="schema"/>, or <c>null</c> if it needs no type of its own.
     /// </summary>
     public static DtoBuilder? For(string key, IOpenApiSchema schema, INamingStrategy naming, TypeNameRegistry? typeNames = null)
-        => (schema.GetTypeIdentifier() ?? "object") switch
+        => schema.GetComponentTypeSchema() is not {} target ? null : (target.GetTypeIdentifier() ?? "object") switch
         {
-            "object" => new DtoClassBuilder(key, schema, naming, typeNames),
-            "string" when schema.Enum is {Count: > 0} => new DtoEnumBuilder(key, schema, naming, typeNames),
-            "integer" when schema.Enum is {Count: > 0} => new DtoEnumBuilder(key, schema, naming, typeNames),
+            "object" => new DtoClassBuilder(key, target, naming, typeNames),
+            "string" or "integer" when target.Enum is {Count: > 0} => new DtoEnumBuilder(key, target, naming, typeNames),
             _ => null
         };
 
@@ -110,7 +109,8 @@ public class DtoClassBuilder(string key, IOpenApiSchema schema, INamingStrategy 
     private static IEnumerable<IOpenApiSchema> GetSources(IOpenApiSchema schema, ISet<string>? visited = null)
     {
         yield return schema;
-        foreach (var source in schema.AllOf ?? [])
+        // A reference to a component that only wraps another one (e.g. to make it nullable) flattens what it wraps
+        foreach (var source in (schema.AllOf ?? []).Select(x => x.ResolveWrapperReference()))
         {
             if (source.GetReferenceId() is {Length: > 0} id)
             {

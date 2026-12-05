@@ -36,11 +36,10 @@ public abstract class DtoBuilder(string key, IOpenApiSchema schema, INamingStrat
     public IGenerationLog Log { get; set; } = NullGenerationLog.Instance;
 
     public static DtoBuilder? For(string key, IOpenApiSchema schema, INamingStrategy naming, LanguageVersion languageVersion = LanguageVersion.Latest, TypeNameRegistry? typeNames = null, JsonAttributes? jsonAttributes = null)
-        => (schema.GetTypeIdentifier() ?? "object") switch
+        => schema.GetComponentTypeSchema() is not {} target ? null : (target.GetTypeIdentifier() ?? "object") switch
         {
-            "object" => new DtoClassBuilder(key, schema, naming, languageVersion, typeNames, jsonAttributes),
-            "string" when schema.Enum is {Count: > 0} => new DtoEnumBuilder(key, schema, naming, languageVersion, typeNames, jsonAttributes),
-            "integer" when schema.Enum is {Count: > 0} => new DtoEnumBuilder(key, schema, naming, languageVersion, typeNames, jsonAttributes),
+            "object" => new DtoClassBuilder(key, target, naming, languageVersion, typeNames, jsonAttributes),
+            "string" or "integer" when target.Enum is {Count: > 0} => new DtoEnumBuilder(key, target, naming, languageVersion, typeNames, jsonAttributes),
             _ => null
         };
 

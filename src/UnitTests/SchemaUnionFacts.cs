@@ -35,6 +35,21 @@ public class SchemaUnionFacts
     }
 
     [Fact]
+    public void ReferencesToObjectWrappersAreObjectVariants()
+        => PetSample.NullableCat.IsObjectVariant().Should().BeTrue();
+
+    [Fact]
+    public void ReferencesToPrimitiveWrappersAreNotObjectVariants()
+    {
+        PetSample.MaybeName.IsObjectVariant().Should().BeFalse();
+
+        var schema = new OpenApiSchema {OneOf = [PetSample.MaybeName, new OpenApiSchema {Type = JsonSchemaType.Boolean}]};
+        schema.IsScalarUnion().Should().BeTrue("a union of primitives maps to an untyped value");
+        schema.IsUnion().Should().BeFalse("there is no object variant to merge");
+        SchemaUnion.Of(schema).Should().BeNull();
+    }
+
+    [Fact]
     public void MergesInlineEnums()
     {
         var union = SchemaUnion.Of(new OpenApiSchema
@@ -269,6 +284,24 @@ public class SchemaUnionFacts
     }
 
     [Fact]
+    public void FlagsReferencesToPrimitiveComponentsAsUnsupported()
+    {
+        var union = SchemaUnion.Of(new OpenApiSchema {OneOf = [PetSample.Cat, PetSample.MaybeName]})!;
+
+        union.HasUnsupportedVariants.Should().BeTrue();
+        union.Schema.Required.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void MergesPropertiesOfWrappedReferences()
+    {
+        var union = SchemaUnion.Of(new OpenApiSchema {OneOf = [PetSample.NullableCat, PetSample.Dog]})!;
+
+        union.HasUnsupportedVariants.Should().BeFalse();
+        union.Schema.Properties!.Keys.Should().Contain(["lives", "barks"]);
+    }
+
+    [Fact]
     public void IgnoresNullVariants()
         => SchemaUnion.Of(new OpenApiSchema {OneOf = new List<IOpenApiSchema> {PetSample.Cat, new OpenApiSchema {Type = JsonSchemaType.Null}}})
                       .Should().BeNull();
@@ -298,6 +331,60 @@ public class SchemaUnionFacts
             Properties = new Dictionary<string, IOpenApiSchema> {["a"] = new OpenApiSchema {Type = JsonSchemaType.String}},
             AnyOf = [new OpenApiSchema {Required = new HashSet<string> {"a"}}]
         }).Should().BeNull();
+
+    [Fact]
+    public void LetsVariantsNarrowOwnDeclarations()
+    {
+        var union = SchemaUnion.Of(new OpenApiSchema
+        {
+            Type = JsonSchemaType.Object,
+            Properties = new Dictionary<string, IOpenApiSchema> {["kind"] = new OpenApiSchema {Type = JsonSchemaType.String}},
+            OneOf = new List<IOpenApiSchema>
+            {
+                Variant("kind", new OpenApiSchema {Type = JsonSchemaType.String, Enum = new List<JsonNode> {"cat"}}),
+                Variant("kind", new OpenApiSchema {Type = JsonSchemaType.String, Enum = new List<JsonNode> {"dog"}})
+            }
+        })!;
+
+        union.Conflicts.Should().BeEmpty();
+        union.Schema.Properties!["kind"].Enum!.Select(x => x.GetValue<string>()).Should().Equal("cat", "dog");
+    }
+
+    [Fact]
+    public void LetsOwnDeclarationsResolveConflictingVariants()
+    {
+        var union = SchemaUnion.Of(new OpenApiSchema
+        {
+            Type = JsonSchemaType.Object,
+            Properties = new Dictionary<string, IOpenApiSchema> {["value"] = new OpenApiSchema {Type = JsonSchemaType.String}},
+            OneOf = new List<IOpenApiSchema>
+            {
+                Variant("value", new OpenApiSchema {Type = JsonSchemaType.String}),
+                Variant("value", new OpenApiSchema {Type = JsonSchemaType.Integer})
+            }
+        })!;
+
+        union.Conflicts.Should().BeEmpty();
+        union.Schema.Properties!["value"].GetTypeIdentifier().Should().Be("string");
+    }
+
+    [Fact]
+    public void KeepsNullabilityWhenMergingIntoWrapper()
+    {
+        var union = SchemaUnion.Of(new OpenApiSchema
+        {
+            OneOf = new List<IOpenApiSchema>
+            {
+                Variant("count", new OpenApiSchema {AnyOf = [new OpenApiSchema {Type = JsonSchemaType.Integer}]}),
+                Variant("count", new OpenApiSchema {Type = JsonSchemaType.Integer | JsonSchemaType.Null})
+            }
+        })!;
+
+        union.Conflicts.Should().BeEmpty();
+        var count = union.Schema.Properties!["count"];
+        count.IsNullable().Should().BeTrue();
+        count.GetWrappedSchema()!.GetTypeIdentifier().Should().Be("integer");
+    }
 
     private static OpenApiSchema Variant(string key, IOpenApiSchema property, params string[] required)
         => new()

@@ -40,11 +40,10 @@ public abstract class DtoBuilder(string key, IOpenApiSchema schema, INamingStrat
     /// Returns a builder suitable for <paramref name="schema"/>, or <c>null</c> if it needs no type of its own.
     /// </summary>
     public static DtoBuilder? For(string key, IOpenApiSchema schema, INamingStrategy naming, TypeNameRegistry? typeNames = null)
-        => (schema.GetTypeIdentifier() ?? "object") switch
+        => schema.GetComponentTypeSchema() is not {} target ? null : (target.GetTypeIdentifier() ?? "object") switch
         {
-            "object" => new DtoInterfaceBuilder(key, schema, naming, typeNames),
-            "string" when schema.Enum is {Count: > 0} => new DtoEnumBuilder(key, schema, naming, typeNames),
-            "integer" when schema.Enum is {Count: > 0} => new DtoEnumBuilder(key, schema, naming, typeNames),
+            "object" => new DtoInterfaceBuilder(key, target, naming, typeNames),
+            "string" or "integer" when target.Enum is {Count: > 0} => new DtoEnumBuilder(key, target, naming, typeNames),
             _ => null
         };
 

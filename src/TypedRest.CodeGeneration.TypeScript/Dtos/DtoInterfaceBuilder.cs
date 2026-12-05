@@ -42,10 +42,11 @@ public class DtoInterfaceBuilder(string key, IOpenApiSchema schema, INamingStrat
     }
 
     /// <summary>
-    /// Returns the <c>allOf</c> entries that reference another schema and therefore become base types.
+    /// Returns the <c>allOf</c> entries that reference another object schema and therefore become base types.
     /// </summary>
+    /// <remarks>A reference to a component that only wraps another one (e.g. to make it nullable) gets no interface of its own, so the interface it wraps becomes the base.</remarks>
     private static IEnumerable<IOpenApiSchema> GetBaseSchemas(IOpenApiSchema schema)
-        => (schema.AllOf ?? []).Where(x => x.GetReferenceId() is {Length: > 0});
+        => (schema.AllOf ?? []).Select(x => x.ResolveWrapperReference()).Where(x => x.IsObjectTypeReference());
 
     /// <summary>
     /// Returns the schemas contributing properties to this type: the schema itself, every inline <c>allOf</c> entry
@@ -53,23 +54,66 @@ public class DtoInterfaceBuilder(string key, IOpenApiSchema schema, INamingStrat
     /// </summary>
     private static IEnumerable<IOpenApiSchema> GetSources(IOpenApiSchema schema)
     {
+        foreach (var source in GetDeclaredSources(schema))
+            yield return source;
+
+        if (SchemaUnion.Of(schema) is {} union) yield return union.Schema;
+    }
+
+    /// <summary>
+    /// Returns the schema itself and every inline <c>allOf</c> entry, i.e. the sources of <see cref="GetSources"/> other than the merged variants.
+    /// </summary>
+    private static IEnumerable<IOpenApiSchema> GetDeclaredSources(IOpenApiSchema schema)
+    {
         yield return schema;
 
         foreach (var source in schema.AllOf ?? [])
         {
             if (source.GetReferenceId() is not {Length: > 0}) yield return source;
         }
-
-        if (SchemaUnion.Of(schema) is {} union) yield return union.Schema;
     }
 
     private static IReadOnlyDictionary<string, IOpenApiSchema> GetProperties(IOpenApiSchema schema)
     {
         var result = new Dictionary<string, IOpenApiSchema>();
-        foreach (var source in GetSources(schema))
+        foreach (var source in GetDeclaredSources(schema))
         {
             foreach ((string key, var value) in source.Properties ?? new Dictionary<string, IOpenApiSchema>())
                 result[key] = value;
+        }
+
+        if (SchemaUnion.Of(schema) is {} union)
+        {
+            var inherited = GetInheritedPropertyKeys(schema);
+            foreach ((string key, var value) in union.Schema.Properties!)
+            {
+                // A property only the merged variants declare must not clash with the one a base interface declares (TS2430),
+                // e.g. by being optional where the base requires it
+                if (inherited.Contains(key) && !result.ContainsKey(key)) continue;
+                result[key] = value;
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Returns the keys of all properties declared by the interfaces this type extends, directly or indirectly.
+    /// </summary>
+    private static ISet<string> GetInheritedPropertyKeys(IOpenApiSchema schema)
+    {
+        var result = new HashSet<string>();
+        var visited = new HashSet<string>();
+        var pending = new Queue<IOpenApiSchema>(GetBaseSchemas(schema));
+        while (pending.Count != 0)
+        {
+            var baseSchema = pending.Dequeue();
+            if (!visited.Add(baseSchema.GetReferenceId()!)) continue;
+
+            foreach (var source in GetSources(baseSchema))
+                result.UnionWith(source.Properties?.Keys ?? []);
+            foreach (var next in GetBaseSchemas(baseSchema))
+                pending.Enqueue(next);
         }
         return result;
     }
