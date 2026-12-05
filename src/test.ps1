@@ -10,6 +10,8 @@ function Run-DotNet {
 
 # Use local command if available, otherwise get it via 0install
 function Run-Tool([string]$Command, [string[]]$ZeroInstallArgs) {
+    # Tools may write warnings to stderr; failures are detected via the exit code below
+    $ErrorActionPreference = "Continue"
     if (Get-Command $Command -ErrorAction SilentlyContinue) {
         & $Command @args
     } else {

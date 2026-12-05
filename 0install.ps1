@@ -12,11 +12,12 @@ function Download-ZeroInstall {
 }
 
 function Run-ZeroInstall {
-    if (Get-Command 0install -ErrorAction SilentlyContinue) {
-        0install @args
-    } else {
-        . $(Download-ZeroInstall) @args
-    }
+    $command = if (Get-Command 0install -ErrorAction SilentlyContinue) {"0install"} else {Download-ZeroInstall}
+
+    # Programs may write warnings to stderr. Windows PowerShell turns these into errors when the caller redirects stderr,
+    # so do not let them stop the script; callers check $LASTEXITCODE instead.
+    $ErrorActionPreference = "Continue"
+    & $command @args
 }
 
 if ($args.Count -eq 0) {
