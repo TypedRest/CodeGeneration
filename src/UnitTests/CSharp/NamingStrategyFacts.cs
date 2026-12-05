@@ -232,6 +232,36 @@ public class NamingStrategyFacts
     }
 
     [Fact]
+    public void TypeForMultipleTypes()
+    {
+        _namingStrategy
+           .TypeFor(new OpenApiSchema {Type = JsonSchemaType.String | JsonSchemaType.Integer | JsonSchemaType.Null})
+           .Should().BeEquivalentTo(new CSharpIdentifier("Newtonsoft.Json.Linq", "JToken").ToNullable());
+    }
+
+    [Fact]
+    public void TypeForParsedUnionOfPrimitives()
+    {
+        // The OpenAPI reader turns this oneOf into type: [string, integer]
+        var (doc, _) = OpenApiDocumentReader.Parse("""
+            openapi: 3.0.3
+            info: {title: Test, version: "1"}
+            paths: {}
+            components:
+              schemas:
+                Value:
+                  oneOf:
+                    - type: string
+                    - type: integer
+            """);
+        var reference = new OpenApiSchemaReference("Value", doc);
+
+        _namingStrategy.TypeFor(reference, nullableReferenceTypes: false)
+                       .Should().BeEquivalentTo(new CSharpIdentifier("Newtonsoft.Json.Linq", "JToken"));
+        reference.GetComponentTypeSchema().Should().BeNull("the component gets no type of its own");
+    }
+
+    [Fact]
     public void TypeForNumberEnumReferenceKeepsPrimitiveType()
     {
         // Only string and integer enums get types of their own

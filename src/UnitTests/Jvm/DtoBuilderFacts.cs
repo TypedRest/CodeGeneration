@@ -26,6 +26,27 @@ public class DtoBuilderFacts
     }
 
     [Fact]
+    public void KotlinxMultipleTypesUseJsonElement()
+    {
+        var schema = new OpenApiSchema
+        {
+            Type = JsonSchemaType.Object,
+            Properties = new Dictionary<string, IOpenApiSchema>
+            {
+                // What the OpenAPI reader turns oneOf: [{type: string}, {type: integer}] into
+                ["value"] = new OpenApiSchema {Type = JsonSchemaType.String | JsonSchemaType.Integer}
+            }
+        };
+        var generated = new DtoGenerator(new KotlinGenerationOptions("MyService").NamingStrategy())
+            .Generate(new Dictionary<string, IOpenApiSchema> {["status"] = schema})
+            .OfType<JvmDto>()
+            .Single();
+
+        // JsonObject would fail to deserialize a string or a number
+        generated.Properties.Single().Type.Name.Should().Be("JsonElement");
+    }
+
+    [Fact]
     public void FlattensWhatAWrapperComponentInAllOfWraps()
         => new DtoGenerator(new KotlinGenerationOptions("MyService").NamingStrategy())
           .Generate(new Dictionary<string, IOpenApiSchema> {["kitten"] = PetSample.Kitten})

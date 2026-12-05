@@ -53,6 +53,18 @@ public static class OpenApiSchemaExtensions
             => schema?.Type is {} schemaType && (schemaType & ~JsonSchemaType.Null) == AnyJsonType;
 
         /// <summary>
+        /// Indicates whether the schema accepts more than one non-null JSON value type, e.g. <c>type: [string, integer]</c>,
+        /// and is therefore best represented as an untyped JSON value. Includes <see cref="IsAnyJsonType"/>.
+        /// </summary>
+        /// <remarks>The OpenAPI reader also turns a <c>oneOf</c>/<c>anyOf</c> of plain types, e.g. <c>oneOf: [{type: string}, {type: integer}]</c>, into such a type.</remarks>
+        public bool IsMultiType()
+        {
+            if (schema?.Type is not {} schemaType) return false;
+            int types = (int)(schemaType & ~JsonSchemaType.Null);
+            return (types & (types - 1)) != 0; // More than one bit set
+        }
+
+        /// <summary>
         /// Gets the name of the schema component the <paramref name="schema"/> refers to, if it is a reference.
         /// </summary>
         public string? GetReferenceId()
@@ -189,12 +201,12 @@ public static class OpenApiSchemaExtensions
 
         /// <summary>
         /// Returns the schema to generate the type of a component from, or <c>null</c> if references to the component map to another type
-        /// instead, e.g. one wrapping a <c>$ref</c> or primitive in <c>anyOf: [..., {type: 'null'}]</c> or a union of primitives.
+        /// instead, e.g. one wrapping a <c>$ref</c> or primitive in <c>anyOf: [..., {type: 'null'}]</c>, a union of primitives or one with multiple types.
         /// </summary>
         /// <returns>The component schema itself, the inline enum it wraps or <c>null</c>.</returns>
         public IOpenApiSchema? GetComponentTypeSchema()
         {
-            if (schema.IsAnyJsonType() || schema.IsScalarUnion()) return null;
+            if (schema.IsMultiType() || schema.IsScalarUnion()) return null;
             if (schema.GetSingleUnionVariant() is not {} variant) return schema;
             return variant.IsInlineEnum() ? variant : null;
         }

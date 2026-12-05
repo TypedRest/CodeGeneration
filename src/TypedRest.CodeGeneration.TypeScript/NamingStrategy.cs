@@ -73,7 +73,7 @@ public class NamingStrategy(string serviceName, string endpointDirectory, string
 
         var type = schema.GetTypeIdentifier() switch
         {
-            _ when schema.IsAnyJsonType() || schema.IsScalarUnion() => UntypedValueFallback,
+            _ when schema.IsMultiType() || schema.IsScalarUnion() => UntypedValueFallback,
             _ when schema.IsEnumReference() => DtoType(schema.GetReferenceId()!),
             "string" => TsIdentifier.String,
             "integer" => TsIdentifier.Number,
