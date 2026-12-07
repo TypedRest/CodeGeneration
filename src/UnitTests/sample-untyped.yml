@@ -8,11 +8,24 @@ components:
     Widget:
       required:
         - name
+        - owners
+        - quotas
       type: object
       properties:
         name:
           type: string
           description: The name of the widget.
+        # Required collections are initialized to empty and still sent while empty
+        owners:
+          type: array
+          items:
+            type: string
+          description: The users owning the widget.
+        quotas:
+          type: object
+          additionalProperties:
+            type: integer
+          description: Usage limits by resource.
         metadata:
           type: object
           description: Free-form metadata about the widget.

@@ -83,6 +83,11 @@ public abstract class JvmSerializer
     public abstract JvmAnnotation? PropertyName(string wireName);
 
     /// <summary>
+    /// Annotations making a property with a default value be serialized even while it still holds that default.
+    /// </summary>
+    public virtual IEnumerable<JvmAnnotation> EncodeDefault() => [];
+
+    /// <summary>
     /// The annotation carrying the wire name of an enum value, or <c>null</c> if the name needs none.
     /// </summary>
     public abstract JvmAnnotation? EnumMemberName(string wireName);
@@ -128,6 +133,14 @@ public sealed class KotlinxSerializer : JvmSerializer
     /// <inheritdoc/>
     public override JvmAnnotation? PropertyName(string wireName)
         => new JvmAnnotation(new JvmIdentifier(_package, "SerialName")) {Arguments = {wireName}};
+
+    /// <inheritdoc/>
+    /// <remarks>kotlinx.serialization omits properties holding their default value unless told otherwise.</remarks>
+    public override IEnumerable<JvmAnnotation> EncodeDefault()
+        => [
+            new(new JvmIdentifier(JvmPackage.External("kotlin"), "OptIn")) {ClassArguments = {new JvmIdentifier(_package, "ExperimentalSerializationApi")}},
+            new(new JvmIdentifier(_package, "EncodeDefault"))
+        ];
 
     /// <inheritdoc/>
     public override JvmAnnotation? EnumMemberName(string wireName)

@@ -14,5 +14,5 @@ public static class InlineUsage
 
     // Arrays of inline objects get a type for their items, named after the singular of the property
     public static async Task<List<DuplicatesResponseMatch>> FindDuplicates(IInlineClient client, int threshold, CancellationToken cancellationToken = default)
-        => (await client.Duplicates.InvokeAsync(new DuplicatesRequest {Threshold = threshold}, cancellationToken)).Matches;
+        => (await client.Duplicates.InvokeAsync(new DuplicatesRequest {Threshold = threshold}, cancellationToken)).Matches ?? [];
 }

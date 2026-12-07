@@ -22,11 +22,17 @@ public sealed class JvmAnnotation(JvmIdentifier identifier)
     public List<(string name, string value)> NamedArguments { get; } = [];
 
     /// <summary>
+    /// Positional class literal arguments, written in Kotlin syntax after <see cref="Arguments"/>, e.g. <c>ExperimentalSerializationApi::class</c>.
+    /// </summary>
+    public List<JvmIdentifier> ClassArguments { get; } = [];
+
+    /// <summary>
     /// Writes the annotation, e.g. <c>@JsonClass(generateAdapter = true)</c>.
     /// </summary>
     public string Write()
     {
         var parts = Arguments.Select(JvmSyntax.Quote)
+                             .Concat(ClassArguments.Select(x => x.Name + "::class"))
                              .Concat(NamedArguments.Select(x => $"{x.name} = {x.value}"))
                              .ToList();
 
@@ -39,5 +45,5 @@ public sealed class JvmAnnotation(JvmIdentifier identifier)
     /// Returns every type that has to be imported to write this annotation.
     /// </summary>
     public IEnumerable<JvmIdentifier> GetImports()
-        => Identifier.GetImports();
+        => Identifier.GetImports().Concat(ClassArguments.SelectMany(x => x.GetImports()));
 }

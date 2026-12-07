@@ -139,8 +139,11 @@ public class DtoClassBuilder : DtoBuilder
         // Below C# 8 reference types cannot be annotated as nullable at all
         bool canBeNullable = NullableReferenceTypes || !IsReferenceType(schema);
 
+        // A required collection is always instantiated, so it is never null.
+        bool requiredCollection = required && IsCollection(schema);
+
         var property = new CSharpProperty(
-            IsCollection(schema) ? type.ToNonNullable() : (required || !canBeNullable ? type : type.ToNullable()),
+            requiredCollection ? type.ToNonNullable() : (required || !canBeNullable ? type : type.ToNullable()),
             propertyName)
         {
             Summary = XmlDocConverter.ToSummary(schema?.Description),
@@ -148,8 +151,7 @@ public class DtoClassBuilder : DtoBuilder
             HasSetter = true
         };
 
-        // Collections are always instantiated, so they neither need nor want to be required
-        if (IsCollection(schema))
+        if (requiredCollection)
             property.Initializer = new CSharpObjectCreation(property.Type);
         else if (required && property.Type is {Nullable: false})
         {

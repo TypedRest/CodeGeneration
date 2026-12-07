@@ -49,6 +49,7 @@ public sealed class KotlinWriter(JvmSerializer serializer, bool entryConstructor
                    && package.Name.Length != 0
                    && !Equals(package, type.Identifier.Package)
                    && !Equals(package, Packages.JavaLang)
+                   && package.Name != "kotlin" // Imported by default
                    // Kotlin's own List and Map are always in scope; importing the java.util ones would shadow them
                    && x.Kind is not (JvmTypeKind.List or JvmTypeKind.Map))
           .Select(x => x.QualifiedName)
@@ -86,7 +87,8 @@ public sealed class KotlinWriter(JvmSerializer serializer, bool entryConstructor
         => type switch
         {
             JvmDto dto => serializer.TypeAnnotations()
-                                    .Concat(dto.Properties.Select(x => serializer.PropertyName(x.WireName)).OfType<JvmAnnotation>()),
+                                    .Concat(dto.Properties.Select(x => serializer.PropertyName(x.WireName)).OfType<JvmAnnotation>())
+                                    .Concat(dto.Properties.Where(IsRequiredCollection).SelectMany(_ => serializer.EncodeDefault())),
             JvmEnum @enum => serializer.EnumAnnotations()
                                        .Concat(@enum.Values.Select(x => serializer.EnumMemberName(x.WireName)).OfType<JvmAnnotation>()),
             _ => []
@@ -253,9 +255,17 @@ public sealed class KotlinWriter(JvmSerializer serializer, bool entryConstructor
                 if (serializer.PropertyName(property.WireName) is {} annotation)
                     writer.WriteLine(annotation.Write());
 
-                // An optional property defaults to null (or an empty collection) so that a DTO can be built without naming every field.
-                // A required one deliberately gets no default, making a missing value a compile error.
-                string @default = property.Required ? "" : " = " + DefaultValue(property.Type);
+                // An optional property defaults to null so that a DTO can be built without naming every field.
+                // A required collection defaults to empty, and is still sent while it is.
+                // Any other required property deliberately gets no default, making a missing value a compile error.
+                string @default;
+                if (IsRequiredCollection(property))
+                {
+                    foreach (var encodeDefault in serializer.EncodeDefault())
+                        writer.WriteLine(encodeDefault.Write());
+                    @default = property.Type.Kind == JvmTypeKind.List ? " = emptyList()" : " = emptyMap()";
+                }
+                else @default = property.Required ? "" : " = null";
                 writer.WriteLine($"val {property.Name}: {TypeExpression(property.Type)}{@default}{separator}");
             }
         }
@@ -263,16 +273,8 @@ public sealed class KotlinWriter(JvmSerializer serializer, bool entryConstructor
         writer.WriteLine(")");
     }
 
-    /// <summary>
-    /// The default value of an optional property. Collections are not nullable (see <c>DtoClassBuilder</c>), so they default to empty.
-    /// </summary>
-    private static string DefaultValue(JvmIdentifier type)
-        => (type.Nullable, type.Kind) switch
-        {
-            (false, JvmTypeKind.List) => "emptyList()",
-            (false, JvmTypeKind.Map) => "emptyMap()",
-            _ => "null"
-        };
+    private static bool IsRequiredCollection(JvmDtoProperty property)
+        => property is {Required: true, Type: {Nullable: false, Kind: JvmTypeKind.List or JvmTypeKind.Map}};
 
     private void WriteEnum(JvmWriter writer, JvmEnum type)
     {

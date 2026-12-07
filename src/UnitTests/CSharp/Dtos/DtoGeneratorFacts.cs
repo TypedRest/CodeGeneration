@@ -630,7 +630,7 @@ public class DtoGeneratorFacts
     };
 
     [Fact]
-    public void GeneratesInitializedCollections()
+    public void GeneratesNullableOptionalAndInitializedRequiredCollections()
     {
         var list = CSharpIdentifier.ListOf(CSharpIdentifier.String);
         var dictionary = CSharpIdentifier.DictionaryOf(CSharpIdentifier.String, CSharpIdentifier.String);
@@ -638,12 +638,11 @@ public class DtoGeneratorFacts
         _generator.Generate(new Dictionary<string, IOpenApiSchema> {["myType"] = _collectionSchema})
                   .Should().BeEquivalentTo([
                        DtoClass("MyType", "My type",
-                           new CSharpProperty(list, "Notes")
+                           new CSharpProperty(list.ToNullable(), "Notes")
                            {
                                Summary = "My notes.",
                                Attributes = {_json.PropertyName("notes")},
-                               HasSetter = true,
-                               Initializer = new CSharpObjectCreation(list)
+                               HasSetter = true
                            },
                            new CSharpProperty(dictionary, "Tags")
                            {
@@ -760,8 +759,7 @@ public class DtoGeneratorFacts
                     {
                         Summary = "My aliases.",
                         Attributes = {_json.PropertyName("aliases")},
-                        HasSetter = true,
-                        Initializer = new CSharpObjectCreation(list)
+                        HasSetter = true
                     })
             ]);
     }

@@ -88,6 +88,66 @@ public class DtoBuilderFacts
         generated.Properties.Select(x => x.WireName).Should().BeEquivalentTo("value", "other", "own");
     }
 
+    [Fact]
+    public void OptionalCollectionsAreNullable()
+    {
+        var properties = new DtoGenerator(new KotlinGenerationOptions("MyService").NamingStrategy())
+                        .Generate(new Dictionary<string, IOpenApiSchema> {["myType"] = _collectionSchema})
+                        .OfType<JvmDto>()
+                        .Single()
+                        .Properties;
+
+        // Unset optional collections are omitted from requests rather than sent as empty
+        properties.Single(x => x.WireName == "notes").Type.Nullable.Should().BeTrue();
+        properties.Single(x => x.WireName == "tags").Type.Nullable.Should().BeFalse();
+    }
+
+    [Fact]
+    public void KotlinDefaultsRequiredCollectionsToEmpty()
+    {
+        string source = Kotlin(_collectionSchema, JvmSerializer.Kotlinx);
+
+        source.Should().Contain("val notes: List<String>? = null");
+        source.Should().Contain("val tags: Map<String, String> = emptyMap()");
+
+        // kotlinx.serialization would otherwise omit an empty required collection
+        source.Should().Contain("@SerialName(\"tags\")\n    @OptIn(ExperimentalSerializationApi::class)\n    @EncodeDefault\n    val tags");
+        source.Should().Contain("import kotlinx.serialization.EncodeDefault");
+        source.Should().Contain("import kotlinx.serialization.ExperimentalSerializationApi");
+        source.Should().NotContain("import kotlin.OptIn");
+    }
+
+    [Fact]
+    public void KotlinEncodesDefaultsOnlyForKotlinx()
+    {
+        string source = Kotlin(_collectionSchema, JvmSerializer.Jackson);
+
+        source.Should().Contain("val tags: Map<String, String> = emptyMap()");
+        source.Should().NotContain("EncodeDefault");
+    }
+
+    private static string Kotlin(IOpenApiSchema schema, string serializer)
+    {
+        var dto = new DtoGenerator(new KotlinGenerationOptions("MyService") {Serializer = serializer}.NamingStrategy())
+                 .Generate(new Dictionary<string, IOpenApiSchema> {["myType"] = schema})
+                 .OfType<JvmDto>()
+                 .Single();
+        var output = new StringWriter();
+        new KotlinWriter(JvmSerializer.For(serializer)).WriteFile(output, dto);
+        return output.ToString().Replace("\r\n", "\n");
+    }
+
+    private static readonly OpenApiSchema _collectionSchema = new()
+    {
+        Type = JsonSchemaType.Object,
+        Required = new HashSet<string> {"tags"},
+        Properties = new Dictionary<string, IOpenApiSchema>
+        {
+            ["notes"] = new OpenApiSchema {Type = JsonSchemaType.Array, Items = new OpenApiSchema {Type = JsonSchemaType.String}},
+            ["tags"] = new OpenApiSchema {Type = JsonSchemaType.Object, AdditionalProperties = new OpenApiSchema {Type = JsonSchemaType.String}}
+        }
+    };
+
     private static OpenApiSchema Variant(JsonSchemaType type)
         => new()
         {

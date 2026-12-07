@@ -167,8 +167,7 @@ public class DtoClassBuilder : DtoBuilder
         bool required = RequiredProperties.Contains(key);
 
         // A property the document does not require may simply be absent from a response, so it has to be nullable.
-        // Collections are the exception: they default to an empty one rather than to null.
-        if (!required && !IsCollection(schema)) type = type.ToNullable();
+        if (!required) type = type.ToNullable();
 
         return new JvmDtoProperty(propertyName, key, type)
         {

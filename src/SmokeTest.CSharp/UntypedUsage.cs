@@ -16,6 +16,7 @@ public static class UntypedUsage
             Metadata = new JsonObject {["owner"] = "alice"},
             Settings = new Dictionary<string, JsonObject> {["build"] = new() {["parallel"] = true}}
         };
+        widget.Owners.Add("alice");
         return JsonSerializer.Deserialize<Widget>(JsonSerializer.Serialize(widget))!;
     }
 

@@ -16,9 +16,16 @@ fun roundTripWidget(): Widget {
     return Json.decodeFromString<Widget>(Json.encodeToString(widget))
 }
 
-// Optional collections default to empty rather than to null
-fun minimalWidget(): Widget =
-    Widget(name = "Test")
+fun minimalWidget(): Widget {
+    val widget = Widget(name = "Test")
+    val json = Json.encodeToString(widget)
+    check("\"owners\":[]" in json && "\"quotas\":{}" in json) { "Empty required collections missing from $json" }
+    check("tags" !in json) { "Unset optional collection present in $json" }
+    return widget
+}
+
+fun widgetTagCount(widget: Widget): Int =
+    widget.tags?.size ?: 0
 
 // The oneOf variants are merged into one class, with the discriminator telling them apart
 fun roundTripPet(): Pet {
