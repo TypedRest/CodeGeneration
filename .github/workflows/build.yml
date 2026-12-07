@@ -69,7 +69,7 @@ jobs:
             ## Changes
             ${{steps.tag_message.outputs.message}}
 
-      # Publish
+      # Publish (release only)
       - name: Publish documentation
         if: github.ref_type == 'tag'
         uses: peaceiris/actions-gh-pages@v4
@@ -78,9 +78,6 @@ jobs:
           force_orphan: true
           publish_dir: artifacts/Documentation
           cname: code-generation.typedrest.net
-      - name: Publish packages (GitHub)
-        if: github.event_name == 'push' && !startsWith(github.ref_name, 'renovate/')
-        run: dotnet nuget push artifacts/Release/*.nupkg --source https://nuget.pkg.github.com/${{github.repository_owner}}/index.json --api-key ${{github.token}} --no-symbols --skip-duplicate
       - uses: NuGet/login@v1
         if: github.ref_type == 'tag'
         id: nuget_login
@@ -89,3 +86,8 @@ jobs:
       - name: Publish packages (NuGet.org)
         if: github.ref_type == 'tag'
         run: dotnet nuget push artifacts/Release/*.nupkg --source nuget.org --api-key ${{steps.nuget_login.outputs.NUGET_API_KEY}}
+
+      # Publish
+      - name: Publish packages (GitHub)
+        if: github.event_name == 'push' && !startsWith(github.ref_name, 'renovate/')
+        run: dotnet nuget push artifacts/Release/*.nupkg --source https://nuget.pkg.github.com/${{github.repository_owner}}/index.json --api-key ${{github.token}} --no-symbols --skip-duplicate
