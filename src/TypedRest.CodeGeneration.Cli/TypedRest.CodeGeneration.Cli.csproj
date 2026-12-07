@@ -28,7 +28,6 @@
     <PublishTrimmed>True</PublishTrimmed>
     <TrimMode>full</TrimMode>
     <InvariantGlobalization>True</InvariantGlobalization>
-    <UseSystemResourceKeys>True</UseSystemResourceKeys>
     <!-- CommandLineParser is not trim-annotated, but it only reflects over the rooted assemblies below -->
     <NoWarn>$(NoWarn);IL2104</NoWarn>
   </PropertyGroup>
