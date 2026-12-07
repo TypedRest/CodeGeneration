@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class JvmSerializer | TypedRest Code Generation </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class JvmSerializer | TypedRest Code Generation ">
+      
+      <meta name="description" content="Supplies the annotations that carry wire names on generated DTOs, for one specific JSON serializer.">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../icon.png" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer">
+
+
+
+  <h1 id="TypedRest_CodeGeneration_Jvm_JvmSerializer" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer" class="text-break">
+    <span dir="auto">Class JvmSerializer</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs"><i class="bi bi-code-slash"></i></a>
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><span class="xref">TypedRest</span>.<a class="xref" href="TypedRest.CodeGeneration.html">CodeGeneration</a>.<a class="xref" href="TypedRest.CodeGeneration.Jvm.html">Jvm</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>TypedRest.CodeGeneration.Jvm.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>Supplies the annotations that carry wire names on generated DTOs, for one specific JSON serializer.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public abstract class JvmSerializer</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><span class="xref">object</span></div>
+      <div><span class="xref">JvmSerializer</span></div>
+    </dd>
+  </dl>
+
+
+  <dl class="typelist derived">
+    <dt>Derived</dt>
+    <dd>
+      <div><a class="xref" href="TypedRest.CodeGeneration.Jvm.JacksonSerializer.html">JacksonSerializer</a></div>
+      <div><a class="xref" href="TypedRest.CodeGeneration.Jvm.KotlinxSerializer.html">KotlinxSerializer</a></div>
+      <div><a class="xref" href="TypedRest.CodeGeneration.Jvm.MoshiSerializer.html">MoshiSerializer</a></div>
+    </dd>
+  </dl>
+
+
+
+
+
+
+
+  <h2 class="section" id="constructors">Constructors
+</h2>
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_JvmSerializer__ctor_" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.#ctor*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_JvmSerializer__ctor" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.#ctor">
+    <span dir="auto">JvmSerializer()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected JvmSerializer()</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="fields">Fields
+</h2>
+
+
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_JvmSerializer_Jackson" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.Jackson">
+    <span dir="auto">Jackson</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Jackson, from the <code>typedrest-serializers-jackson</code> artifact.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const string Jackson = &quot;jackson&quot;</code></pre>
+  </div>
+
+
+
+
+  <h4 class="section">Field Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_JvmSerializer_Kotlinx" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.Kotlinx">
+    <span dir="auto">Kotlinx</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>kotlinx.serialization, the default of TypedRest for the JVM. Kotlin only.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const string Kotlinx = &quot;kotlinx&quot;</code></pre>
+  </div>
+
+
+
+
+  <h4 class="section">Field Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_JvmSerializer_Moshi" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.Moshi">
+    <span dir="auto">Moshi</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Moshi, from the <code>typedrest-serializers-moshi</code> artifact.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const string Moshi = &quot;moshi&quot;</code></pre>
+  </div>
+
+
+
+
+  <h4 class="section">Field Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="properties">Properties
+</h2>
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_JvmSerializer_Artifact_" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.Artifact*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_JvmSerializer_Artifact" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.Artifact">
+    <span dir="auto">Artifact</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The Maven coordinates of the artifact providing <a class="xref" href="TypedRest.CodeGeneration.Jvm.JvmSerializer.html#TypedRest_CodeGeneration_Jvm_JvmSerializer_RuntimeSerializer">RuntimeSerializer</a>, for the generated README.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public abstract string Artifact { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_JvmSerializer_Name_" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.Name*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_JvmSerializer_Name" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.Name">
+    <span dir="auto">Name</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The name of this serializer.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public abstract string Name { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_JvmSerializer_RuntimeSerializer_" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.RuntimeSerializer*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_JvmSerializer_RuntimeSerializer" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.RuntimeSerializer">
+    <span dir="auto">RuntimeSerializer</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The runtime <code>Serializer</code> the entry endpoint has to be constructed with, or <code>null</code> if it is
+already the default of <code>EntryEndpoint</code> and can be left out.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public abstract JvmIdentifier? RuntimeSerializer { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmIdentifier.html">JvmIdentifier</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_JvmSerializer_SupportsJava_" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.SupportsJava*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_JvmSerializer_SupportsJava" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.SupportsJava">
+    <span dir="auto">SupportsJava</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Indicates whether this serializer can handle DTOs written in Java.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public abstract bool SupportsJava { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_JvmSerializer_UntypedObject_" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.UntypedObject*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_JvmSerializer_UntypedObject" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.UntypedObject">
+    <span dir="auto">UntypedObject</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The type to use for schemas that carry no usable type information.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public virtual JvmIdentifier UntypedObject { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmIdentifier.html">JvmIdentifier</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+  <h4 class="section" id="TypedRest_CodeGeneration_Jvm_JvmSerializer_UntypedObject_remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Defaults to <code>Object</code>/<code>Any</code>, which reflection-based serializers map to plain maps and lists.</p>
+</div>
+
+
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_JvmSerializer_UntypedValue_" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.UntypedValue*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_JvmSerializer_UntypedValue" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.UntypedValue">
+    <span dir="auto">UntypedValue</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The type used for properties with conflicting union alternatives.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public virtual JvmIdentifier UntypedValue { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmIdentifier.html">JvmIdentifier</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_JvmSerializer_EncodeDefault_" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.EncodeDefault*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_JvmSerializer_EncodeDefault" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.EncodeDefault">
+    <span dir="auto">EncodeDefault()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Annotations making a property with a default value be serialized even while it still holds that default.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public virtual IEnumerable&lt;JvmAnnotation&gt; EncodeDefault()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmAnnotation.html">JvmAnnotation</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_JvmSerializer_EnumAnnotations_" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.EnumAnnotations*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_JvmSerializer_EnumAnnotations" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.EnumAnnotations">
+    <span dir="auto">EnumAnnotations()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Annotations that go on a generated enum.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public virtual IEnumerable&lt;JvmAnnotation&gt; EnumAnnotations()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmAnnotation.html">JvmAnnotation</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_JvmSerializer_EnumMemberName_" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.EnumMemberName*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_JvmSerializer_EnumMemberName_System_String_" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.EnumMemberName(System.String)">
+    <span dir="auto">EnumMemberName(string)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The annotation carrying the wire name of an enum value, or <code>null</code> if the name needs none.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public abstract JvmAnnotation? EnumMemberName(string wireName)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>wireName</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmAnnotation.html">JvmAnnotation</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_JvmSerializer_For_" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.For*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_JvmSerializer_For_System_String_" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.For(System.String)">
+    <span dir="auto">For(string)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the serializer with <code class="paramref">name</code>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static JvmSerializer For(string name)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>name</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="TypedRest.CodeGeneration.Jvm.JvmSerializer.html">JvmSerializer</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">name</code> is not a known serializer.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_JvmSerializer_PropertyName_" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.PropertyName*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_JvmSerializer_PropertyName_System_String_" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.PropertyName(System.String)">
+    <span dir="auto">PropertyName(string)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The annotation carrying the wire name of a property, or <code>null</code> if the name needs none.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public abstract JvmAnnotation? PropertyName(string wireName)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>wireName</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmAnnotation.html">JvmAnnotation</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_JvmSerializer_TypeAnnotations_" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.TypeAnnotations*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_JvmSerializer_TypeAnnotations" data-uid="TypedRest.CodeGeneration.Jvm.JvmSerializer.TypeAnnotations">
+    <span dir="auto">TypeAnnotations()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Annotations that go on a generated DTO class itself.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public virtual IEnumerable&lt;JvmAnnotation&gt; TypeAnnotations()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmAnnotation.html">JvmAnnotation</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/JvmSerializer.cs" class="edit-link">Edit this page</a>
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          Copyright Bastian Eicher
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class OpenApiSchemaExtensions | TypedRest Code Generation </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class OpenApiSchemaExtensions | TypedRest Code Generation ">
+      
+      <meta name="description" content="Provides extension methods for s.">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../icon.png" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions">
+
+
+
+  <h1 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions" class="text-break">
+    <span dir="auto">Class OpenApiSchemaExtensions</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><span class="xref">TypedRest</span>.<a class="xref" href="TypedRest.CodeGeneration.html">CodeGeneration</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>TypedRest.CodeGeneration.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>Provides extension methods for <span class="xref">Microsoft.OpenApi.IOpenApiSchema</span>s.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static class OpenApiSchemaExtensions</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><span class="xref">object</span></div>
+      <div><span class="xref">OpenApiSchemaExtensions</span></div>
+    </dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="fields">Fields
+</h2>
+
+
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_AnyJsonType" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.AnyJsonType">
+    <span dir="auto">AnyJsonType</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Every non-null JSON value type. A schema with this type accepts any JSON value (see <a class="xref" href="TypedRest.CodeGeneration.OpenApiSchemaExtensions.html#TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsAnyJsonType_Microsoft_OpenApi_IOpenApiSchema_">IsAnyJsonType(IOpenApiSchema?)</a>).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const JsonSchemaType AnyJsonType = Boolean | Integer | Number | String | Object | Array</code></pre>
+  </div>
+
+
+
+
+  <h4 class="section">Field Value</h4>
+  <dl class="parameters">
+    <dt><span class="xref">JsonSchemaType</span></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetAllOfReference_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.GetAllOfReference*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetAllOfReference_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.GetAllOfReference(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">GetAllOfReference(IOpenApiSchema)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the only entry of an inline <code>allOf</code> with a single <code>$ref</code> and nothing else, an idiom for a
+documented reference that is best treated as the reference itself.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IOpenApiSchema? GetAllOfReference(this IOpenApiSchema schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">IOpenApiSchema</span></dt>
+    <dd><p>The reference; <code>null</code> if the <code class="paramref">schema</code> is not such a composition.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetComponentTypeSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.GetComponentTypeSchema*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetComponentTypeSchema_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.GetComponentTypeSchema(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">GetComponentTypeSchema(IOpenApiSchema)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the schema to generate the type of a component from, or <code>null</code> if references to the component map to another type
+instead, e.g. one wrapping a <code>$ref</code> or primitive in <code>anyOf: [..., {type: 'null'}]</code>, a union of primitives or one with multiple types.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IOpenApiSchema? GetComponentTypeSchema(this IOpenApiSchema schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">IOpenApiSchema</span></dt>
+    <dd><p>The component schema itself, the inline enum it wraps or <code>null</code>.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetInlineWrappedSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.GetInlineWrappedSchema*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetInlineWrappedSchema_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.GetInlineWrappedSchema(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">GetInlineWrappedSchema(IOpenApiSchema)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the schema wrapped by the <code class="paramref">schema</code> (see <a class="xref" href="TypedRest.CodeGeneration.OpenApiSchemaExtensions.html#TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetWrappedSchema_Microsoft_OpenApi_IOpenApiSchema_">GetWrappedSchema(IOpenApiSchema)</a>) if it is defined inline,
+e.g. the enum in <code>anyOf: [{type: string, enum: [a, b]}, {type: 'null'}]</code>, which may need a type generated for it.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IOpenApiSchema? GetInlineWrappedSchema(this IOpenApiSchema schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">IOpenApiSchema</span></dt>
+    <dd><p>The wrapped schema; <code>null</code> if the <code class="paramref">schema</code> does not wrap another one or wraps a reference.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetReferenceId_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.GetReferenceId*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetReferenceId_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.GetReferenceId(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">GetReferenceId(IOpenApiSchema?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets the name of the schema component the <code class="paramref">schema</code> refers to, if it is a reference.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static string? GetReferenceId(this IOpenApiSchema? schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetSingleUnionVariant_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.GetSingleUnionVariant*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetSingleUnionVariant_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.GetSingleUnionVariant(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">GetSingleUnionVariant(IOpenApiSchema)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the only variant of a <code>oneOf</code>/<code>anyOf</code> that is a <code>$ref</code> or a primitive type, an idiom for a
+nullable or documented value (e.g. <code>anyOf: [{type: string}, {type: 'null'}]</code>) that is best treated as the variant itself.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IOpenApiSchema? GetSingleUnionVariant(this IOpenApiSchema schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">IOpenApiSchema</span></dt>
+    <dd><p>The variant; <code>null</code> if the <code class="paramref">schema</code> is not such a union.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetTypeIdentifier_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.GetTypeIdentifier*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetTypeIdentifier_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.GetTypeIdentifier(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">GetTypeIdentifier(IOpenApiSchema?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets the <code>type</code> of the <code class="paramref">schema</code> as a single identifier (e.g. <code>string</code>), ignoring whether <code>null</code> is also allowed.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static string? GetTypeIdentifier(this IOpenApiSchema? schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The identifier; <code>null</code> if the type is not set or is a combination of multiple types.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetUnionVariants_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.GetUnionVariants*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetUnionVariants_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.GetUnionVariants(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">GetUnionVariants(IOpenApiSchema)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the <code>oneOf</code> and <code>anyOf</code> entries of the <code class="paramref">schema</code>, leaving out <code>{type: null}</code>
+entries, which only make the value nullable.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IReadOnlyList&lt;IOpenApiSchema&gt; GetUnionVariants(this IOpenApiSchema schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<span class="xref">IOpenApiSchema</span>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetWrappedSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.GetWrappedSchema*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetWrappedSchema_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.GetWrappedSchema(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">GetWrappedSchema(IOpenApiSchema)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the schema wrapped by a single-variant <code>oneOf</code>/<code>anyOf</code> (see <a class="xref" href="TypedRest.CodeGeneration.OpenApiSchemaExtensions.html#TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetSingleUnionVariant_Microsoft_OpenApi_IOpenApiSchema_">GetSingleUnionVariant(IOpenApiSchema)</a>)
+or single-<code>$ref</code> <code>allOf</code> (see <a class="xref" href="TypedRest.CodeGeneration.OpenApiSchemaExtensions.html#TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetAllOfReference_Microsoft_OpenApi_IOpenApiSchema_">GetAllOfReference(IOpenApiSchema)</a>).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IOpenApiSchema? GetWrappedSchema(this IOpenApiSchema schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">IOpenApiSchema</span></dt>
+    <dd><p>The wrapped schema; <code>null</code> if the <code class="paramref">schema</code> does not just wrap another one.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_Is_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.Is*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_Is_Microsoft_OpenApi_IOpenApiSchema_Microsoft_OpenApi_JsonSchemaType_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.Is(Microsoft.OpenApi.IOpenApiSchema,Microsoft.OpenApi.JsonSchemaType)">
+    <span dir="auto">Is(IOpenApiSchema?, JsonSchemaType)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Indicates whether the <code class="paramref">schema</code> has the specified <code class="paramref">type</code>, ignoring whether <code>null</code> is also allowed.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool Is(this IOpenApiSchema? schema, JsonSchemaType type)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+    <dt><code>type</code> <span class="xref">JsonSchemaType</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsAnyJsonType_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsAnyJsonType*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsAnyJsonType_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsAnyJsonType(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">IsAnyJsonType(IOpenApiSchema?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Indicates whether the schema accepts any non-null JSON value type.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool IsAnyJsonType(this IOpenApiSchema? schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsEnumReference_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsEnumReference*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsEnumReference_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsEnumReference(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">IsEnumReference(IOpenApiSchema?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Indicates whether the <code class="paramref">schema</code> is a reference to an enum component, which gets a type of its own
+rather than being mapped to the primitive type it is based on.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool IsEnumReference(this IOpenApiSchema? schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsInlineEnum_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsInlineEnum*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsInlineEnum_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsInlineEnum(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">IsInlineEnum(IOpenApiSchema)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Indicates whether the <code class="paramref">schema</code> is a string or integer enum defined inline rather than referenced from a component.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool IsInlineEnum(this IOpenApiSchema schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsInlineObject_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsInlineObject*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsInlineObject_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsInlineObject(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">IsInlineObject(IOpenApiSchema)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Indicates whether the <code class="paramref">schema</code> is an object with properties defined inline rather than referenced from a component.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool IsInlineObject(this IOpenApiSchema schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsInlineObjectComposition_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsInlineObjectComposition*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsInlineObjectComposition_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsInlineObjectComposition(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">IsInlineObjectComposition(IOpenApiSchema)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Indicates whether the <code class="paramref">schema</code> is an inline <code>allOf</code> composition of object schemas.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool IsInlineObjectComposition(this IOpenApiSchema schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsInlineUnion_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsInlineUnion*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsInlineUnion_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsInlineUnion(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">IsInlineUnion(IOpenApiSchema)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Indicates whether the <code class="paramref">schema</code> is a union (see <a class="xref" href="TypedRest.CodeGeneration.OpenApiSchemaExtensions.html#TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsUnion_Microsoft_OpenApi_IOpenApiSchema_">IsUnion(IOpenApiSchema)</a>) defined inline rather than referenced from a component.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool IsInlineUnion(this IOpenApiSchema schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsMultiType_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsMultiType*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsMultiType_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsMultiType(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">IsMultiType(IOpenApiSchema?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Indicates whether the schema accepts more than one non-null JSON value type, e.g. <code>type: [string, integer]</code>,
+and is therefore best represented as an untyped JSON value. Includes <a class="xref" href="TypedRest.CodeGeneration.OpenApiSchemaExtensions.html#TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsAnyJsonType_Microsoft_OpenApi_IOpenApiSchema_">IsAnyJsonType(IOpenApiSchema?)</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool IsMultiType(this IOpenApiSchema? schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsMultiType_Microsoft_OpenApi_IOpenApiSchema__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The OpenAPI reader also turns a <code>oneOf</code>/<code>anyOf</code> of plain types, e.g. <code>oneOf: [{type: string}, {type: integer}]</code>, into such a type.</p>
+</div>
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsNullable_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsNullable*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsNullable_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsNullable(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">IsNullable(IOpenApiSchema?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Indicates whether the <code class="paramref">schema</code> allows <code>null</code> values (<code>nullable: true</code> in OpenAPI 3.0, <code>type: [..., &quot;null&quot;]</code> in OpenAPI 3.1+).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool IsNullable(this IOpenApiSchema? schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsObjectTypeReference_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsObjectTypeReference*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsObjectTypeReference_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsObjectTypeReference(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">IsObjectTypeReference(IOpenApiSchema)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Indicates whether the <code class="paramref">schema</code> is a reference to a component that gets an object type of its own,
+which other types can extend or have flattened into them.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool IsObjectTypeReference(this IOpenApiSchema schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsObjectVariant_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsObjectVariant*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsObjectVariant_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsObjectVariant(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">IsObjectVariant(IOpenApiSchema)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Indicates whether the <code class="paramref">schema</code>, as a <code>oneOf</code>/<code>anyOf</code> variant, can contribute properties to a merged object type.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool IsObjectVariant(this IOpenApiSchema schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+  <h4 class="section" id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsObjectVariant_Microsoft_OpenApi_IOpenApiSchema__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>A schema without a type of its own only counts if it wraps an object, e.g. <code>anyOf: [{$ref: Pet}, {type: 'null'}]</code>,
+or has an object among its own variants. One wrapping a primitive or a union of primitives does not, inline or as a component.</p>
+</div>
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsScalarUnion_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsScalarUnion*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsScalarUnion_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsScalarUnion(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">IsScalarUnion(IOpenApiSchema?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Indicates whether the <code class="paramref">schema</code> is a <code>oneOf</code>/<code>anyOf</code> of multiple values that cannot be merged into an
+object type, e.g. <code>oneOf: [{type: string}, {type: integer}]</code>, and is therefore best represented as an untyped JSON value.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool IsScalarUnion(this IOpenApiSchema? schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsUnion_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsUnion*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_IsUnion_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.IsUnion(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">IsUnion(IOpenApiSchema)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Indicates whether the <code class="paramref">schema</code> is an object-typed <code>oneOf</code>/<code>anyOf</code> with at least one object variant,
+whose variants have to be merged into a type of their own (see <a class="xref" href="TypedRest.CodeGeneration.SchemaUnion.html">SchemaUnion</a>), rather than one that wraps a single variant.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool IsUnion(this IOpenApiSchema schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_NeedsOwnType_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.NeedsOwnType*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_NeedsOwnType_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.NeedsOwnType(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">NeedsOwnType(IOpenApiSchema)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Indicates whether the <code class="paramref">schema</code> is defined inline and needs a type generated for it: an enum, an object,
+an <code>allOf</code> composition of objects or a <code>oneOf</code>/<code>anyOf</code> whose variants get merged.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool NeedsOwnType(this IOpenApiSchema schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_Resolve_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.Resolve*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_Resolve_Microsoft_OpenApi_IOpenApiSchema_Microsoft_OpenApi_OpenApiDocument_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.Resolve(Microsoft.OpenApi.IOpenApiSchema,Microsoft.OpenApi.OpenApiDocument)">
+    <span dir="auto">Resolve(IOpenApiSchema, OpenApiDocument)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Re-creates a reference so that it resolves against <code class="paramref">document</code>. Schemas that are not references are returned as is.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IOpenApiSchema Resolve(this IOpenApiSchema schema, OpenApiDocument document)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+    <dt><code>document</code> <span class="xref">OpenApiDocument</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_ResolveWrapperReference_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.ResolveWrapperReference*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_ResolveWrapperReference_Microsoft_OpenApi_IOpenApiSchema_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.ResolveWrapperReference(Microsoft.OpenApi.IOpenApiSchema)">
+    <span dir="auto">ResolveWrapperReference(IOpenApiSchema)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Follows a schema that only wraps a reference (e.g. <code>anyOf: [{$ref: Pet}, {type: 'null'}]</code>), inline or as a component
+that gets no type of its own (see <a class="xref" href="TypedRest.CodeGeneration.OpenApiSchemaExtensions.html#TypedRest_CodeGeneration_OpenApiSchemaExtensions_GetComponentTypeSchema_Microsoft_OpenApi_IOpenApiSchema_">GetComponentTypeSchema(IOpenApiSchema)</a>), to the reference it wraps.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IOpenApiSchema ResolveWrapperReference(this IOpenApiSchema schema)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>schema</code> <span class="xref">IOpenApiSchema</span></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><span class="xref">IOpenApiSchema</span></dt>
+    <dd><p>The wrapped reference; the <code class="paramref">schema</code> itself if it does not just wrap a reference.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_TryGetComponentId_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.TryGetComponentId*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_OpenApiSchemaExtensions_TryGetComponentId_System_String_" data-uid="TypedRest.CodeGeneration.OpenApiSchemaExtensions.TryGetComponentId(System.String)">
+    <span dir="auto">TryGetComponentId(string)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Extracts the component name from a local schema <code>$ref</code> (OpenAPI 3.x or Swagger 2.0 style).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static string? TryGetComponentId(string reference)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>reference</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>The name of the component; <code>null</code> if <code class="paramref">reference</code> does not point to a local schema component.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration/OpenApiSchemaExtensions.cs" class="edit-link">Edit this page</a>
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          Copyright Bastian Eicher
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

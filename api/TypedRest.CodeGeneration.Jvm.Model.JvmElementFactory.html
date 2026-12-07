@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class JvmElementFactory | TypedRest Code Generation </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class JvmElementFactory | TypedRest Code Generation ">
+      
+      <meta name="description" content="A lambda taking a referrer and a relative URI and returning an endpoint.">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../icon.png" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory">
+
+
+
+  <h1 id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory" class="text-break">
+    <span dir="auto">Class JvmElementFactory</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/Model/JvmExpression.cs"><i class="bi bi-code-slash"></i></a>
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><span class="xref">TypedRest</span>.<a class="xref" href="TypedRest.CodeGeneration.html">CodeGeneration</a>.<a class="xref" href="TypedRest.CodeGeneration.Jvm.html">Jvm</a>.<a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.html">Model</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>TypedRest.CodeGeneration.Jvm.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>A lambda taking a referrer and a relative URI and returning an endpoint.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed class JvmElementFactory : JvmExpression</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><span class="xref">object</span></div>
+      <div><a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmExpression.html">JvmExpression</a></div>
+      <div><span class="xref">JvmElementFactory</span></div>
+    </dd>
+  </dl>
+
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmExpression.html#TypedRest_CodeGeneration_Jvm_Model_JvmExpression_SelfAndDescendants">JvmExpression.SelfAndDescendants()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+
+
+  <h2 class="section" id="constructors">Constructors
+</h2>
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory__ctor_" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.#ctor*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory__ctor_TypedRest_CodeGeneration_Jvm_Model_JvmExpression_System_Int32_" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.#ctor(TypedRest.CodeGeneration.Jvm.Model.JvmExpression,System.Int32)">
+    <span dir="auto">JvmElementFactory(JvmExpression, int)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/Model/JvmExpression.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>A lambda taking a referrer and a relative URI and returning an endpoint.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public JvmElementFactory(JvmExpression body, int level = 1)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>body</code> <a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmExpression.html">JvmExpression</a></dt>
+    <dd><p>The expression the lambda returns.</p>
+</dd>
+    <dt><code>level</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>How many factories are nested in this one, counting itself. Factories that enclose other factories need parameter names of their own, since Java does not allow a lambda parameter to shadow an enclosing one.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="fields">Fields
+</h2>
+
+
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_ReferrerParameter" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.ReferrerParameter">
+    <span dir="auto">ReferrerParameter</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/Model/JvmExpression.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The name of the referrer parameter of a factory that encloses no other factory.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const string ReferrerParameter = &quot;elementReferrer&quot;</code></pre>
+  </div>
+
+
+
+
+  <h4 class="section">Field Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_RelativeUriParameter" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.RelativeUriParameter">
+    <span dir="auto">RelativeUriParameter</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/Model/JvmExpression.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The name of the relative URI parameter of a factory that encloses no other factory.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const string RelativeUriParameter = &quot;elementUri&quot;</code></pre>
+  </div>
+
+
+
+
+  <h4 class="section">Field Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="properties">Properties
+</h2>
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_Body_" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.Body*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_Body" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.Body">
+    <span dir="auto">Body</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/Model/JvmExpression.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The expression the lambda returns, in terms of <a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.html#TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_Referrer">Referrer</a> and <a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.html#TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_RelativeUri">RelativeUri</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public JvmExpression Body { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmExpression.html">JvmExpression</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_Level_" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.Level*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_Level" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.Level">
+    <span dir="auto">Level</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/Model/JvmExpression.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>How many factories are nested in this one, counting itself.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int Level { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_Referrer_" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.Referrer*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_Referrer" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.Referrer">
+    <span dir="auto">Referrer</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/Model/JvmExpression.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The name of this factory's referrer parameter, unique among the factories nested in it.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public string Referrer { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_RelativeUri_" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.RelativeUri*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_RelativeUri" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.RelativeUri">
+    <span dir="auto">RelativeUri</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/Model/JvmExpression.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The name of this factory's relative URI parameter, unique among the factories nested in it.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public string RelativeUri { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_GetChildren_" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.GetChildren*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_GetChildren" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.GetChildren">
+    <span dir="auto">GetChildren()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/Model/JvmExpression.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the expressions directly nested in this one.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public override IEnumerable&lt;JvmExpression&gt; GetChildren()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmExpression.html">JvmExpression</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_GetImports_" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.GetImports*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_GetImports" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.GetImports">
+    <span dir="auto">GetImports()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/Model/JvmExpression.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns every type that has to be imported to write this expression.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public override IEnumerable&lt;JvmIdentifier&gt; GetImports()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmIdentifier.html">JvmIdentifier</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_LevelFor_" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.LevelFor*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_LevelFor_System_Collections_Generic_IEnumerable_TypedRest_CodeGeneration_Jvm_Model_JvmExpression__" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.LevelFor(System.Collections.Generic.IEnumerable{TypedRest.CodeGeneration.Jvm.Model.JvmExpression})">
+    <span dir="auto">LevelFor(IEnumerable&lt;JvmExpression&gt;)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/Model/JvmExpression.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the <a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.html#TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_Level">Level</a> a factory gets when it is wrapped around <code class="paramref">body</code>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static int LevelFor(IEnumerable&lt;JvmExpression&gt; body)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>body</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmExpression.html">JvmExpression</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_ReferrerFor_" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.ReferrerFor*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_ReferrerFor_System_Int32_" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.ReferrerFor(System.Int32)">
+    <span dir="auto">ReferrerFor(int)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/Model/JvmExpression.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the name of the referrer parameter of a factory at <code class="paramref">level</code> (see <a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.html#TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_Level">Level</a>).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static string ReferrerFor(int level)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>level</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_RelativeUriFor_" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.RelativeUriFor*" data-overload></a>
+
+  <h3 id="TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_RelativeUriFor_System_Int32_" data-uid="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.RelativeUriFor(System.Int32)">
+    <span dir="auto">RelativeUriFor(int)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/Model/JvmExpression.cs"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Returns the name of the relative URI parameter of a factory at <code class="paramref">level</code> (see <a class="xref" href="TypedRest.CodeGeneration.Jvm.Model.JvmElementFactory.html#TypedRest_CodeGeneration_Jvm_Model_JvmElementFactory_Level">Level</a>).</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static string RelativeUriFor(int level)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>level</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/TypedRest/CodeGeneration/blob/0.6.1/src/TypedRest.CodeGeneration.Jvm/Model/JvmExpression.cs" class="edit-link">Edit this page</a>
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          Copyright Bastian Eicher
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
