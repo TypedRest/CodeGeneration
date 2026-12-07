@@ -47,7 +47,7 @@ public abstract class BuilderBase<TEndpoint> : IBuilder<TEndpoint>
         var property = new CSharpProperty(interfaceType, generator.Naming.Property(key))
         {
             GetterExpression = objectCreation,
-            Summary = endpoint.Description
+            Summary = XmlDocConverter.ToSummary(endpoint.Description)
         };
 
         return (property, types);
@@ -57,7 +57,7 @@ public abstract class BuilderBase<TEndpoint> : IBuilder<TEndpoint>
     {
         var customImplementation = new CSharpClass(generator.EndpointType(key, endpoint))
         {
-            Summary = endpoint.Description,
+            Summary = XmlDocConverter.ToSummary(endpoint.Description),
             Attributes = {Attributes.GeneratedCode},
             BaseConstructor = baseConstructor
         };
@@ -84,7 +84,7 @@ public abstract class BuilderBase<TEndpoint> : IBuilder<TEndpoint>
     {
         var endpointInterface = new CSharpInterface(implementation.Identifier.ToInterface())
         {
-            Summary = endpoint.Description,
+            Summary = XmlDocConverter.ToSummary(endpoint.Description),
             Attributes = {Attributes.GeneratedCode},
             Interfaces = {interfaceType}
         };

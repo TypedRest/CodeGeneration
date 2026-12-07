@@ -143,7 +143,7 @@ public class DtoClassBuilder : DtoBuilder
             IsCollection(schema) ? type.ToNonNullable() : (required || !canBeNullable ? type : type.ToNullable()),
             propertyName)
         {
-            Summary = schema?.Description,
+            Summary = XmlDocConverter.ToSummary(schema?.Description),
             Attributes = {Json.PropertyName(key)},
             HasSetter = true
         };
