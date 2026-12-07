@@ -1,0 +1,30 @@
+{
+  "name": "@typedrest/code-generation",
+  "version": "0.0.0",
+  "description": "Tool that automatically infers TypedRest Endpoints from patterns in OpenAPI/Swagger documents and generates source code for TypedRest clients.",
+  "keywords": [
+    "typedrest",
+    "rest",
+    "openapi",
+    "swagger",
+    "codegen",
+    "cli"
+  ],
+  "homepage": "https://typedrest.net/code-generation/",
+  "bugs": "https://github.com/TypedRest/CodeGeneration/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TypedRest/CodeGeneration.git"
+  },
+  "license": "MIT",
+  "author": "Bastian Eicher",
+  "bin": {
+    "typedrest-codegen": "bin/typedrest-codegen.js"
+  },
+  "files": [
+    "bin"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

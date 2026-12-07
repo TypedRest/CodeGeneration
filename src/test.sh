@@ -15,6 +15,7 @@ tool() {
 }
 dotnet=`tool dotnet --version 11.0..!11.1 https://apps.0install.net/dotnet/sdk.xml`
 gradle=`tool gradle https://apps.0install.net/java/gradle.xml`
+node=`tool node https://apps.0install.net/javascript/node.xml`
 npm=`tool npm --command=npm https://apps.0install.net/javascript/node.xml`
 
 generate() {
@@ -31,8 +32,9 @@ jvm() {
 }
 
 # ts <sample> <service> <output dir>
+# Uses the npm package (launcher and trimmed executable) instead of the .NET assembly
 ts() {
-    generate -l typescript -f UnitTests/sample-$1.yml -o SmokeTest.TypeScript/generated/$3 -s $2
+    $node ../artifacts/npm-test/node_modules/@typedrest/code-generation/bin/typedrest-codegen.js generate --generate-dtos -l typescript -f UnitTests/sample-$1.yml -o SmokeTest.TypeScript/generated/$3 -s $2
 }
 
 echo "Run unit tests"
@@ -54,6 +56,17 @@ generate -l kotlin -f UnitTests/sample-untyped.yml -o SmokeTest.Jvm/generated/ko
     cd SmokeTest.Jvm
     $gradle --quiet --no-daemon compileKotlin compileJava
 )
+
+echo "Unpack npm packages"
+rm -rf ../artifacts/npm-test
+for tarball in ../artifacts/npm/*.tgz; do
+    mkdir -p ../artifacts/npm-test/unpack
+    tar -xzf $tarball -C ../artifacts/npm-test/unpack
+    name=`$node -p "require('./../artifacts/npm-test/unpack/package/package.json').name"`
+    mkdir -p `dirname ../artifacts/npm-test/node_modules/$name`
+    mv ../artifacts/npm-test/unpack/package ../artifacts/npm-test/node_modules/$name
+    rmdir ../artifacts/npm-test/unpack
+done
 
 echo "Run TypeScript smoke test"
 rm -rf SmokeTest.TypeScript/generated

@@ -24,6 +24,10 @@ function Run-Gradle {
     Run-Tool gradle https://apps.0install.net/java/gradle.xml @args
 }
 
+function Run-Node {
+    Run-Tool node @("https://apps.0install.net/javascript/node.xml") @args
+}
+
 function Run-Npm {
     Run-Tool npm @("--command=npm", "https://apps.0install.net/javascript/node.xml") @args
 }
@@ -38,8 +42,9 @@ function Jvm([string]$Sample, [string]$Service, [string]$NamespacePrefix) {
     }
 }
 
+# Uses the npm package (launcher and trimmed executable) instead of the .NET assembly
 function TypeScript([string]$Sample, [string]$Service, [string]$OutputDir) {
-    Generate -l typescript -f UnitTests\sample-$Sample.yml -o SmokeTest.TypeScript\generated\$OutputDir -s $Service
+    Run-Node ..\artifacts\npm-test\node_modules\@typedrest\code-generation\bin\typedrest-codegen.js generate --generate-dtos -l typescript -f UnitTests\sample-$Sample.yml -o SmokeTest.TypeScript\generated\$OutputDir -s $Service
 }
 
 echo "Run unit tests"
@@ -60,6 +65,18 @@ Generate -l kotlin -f UnitTests\sample-untyped.yml -o SmokeTest.Jvm\generated\ko
 pushd SmokeTest.Jvm
 Run-Gradle --quiet --no-daemon compileKotlin compileJava
 popd
+
+echo "Unpack npm packages"
+if (Test-Path ..\artifacts\npm-test) {Remove-Item ..\artifacts\npm-test -Recurse -Force}
+foreach ($tarball in Get-ChildItem ..\artifacts\npm\*.tgz) {
+    New-Item -ItemType Directory ..\artifacts\npm-test\unpack | Out-Null
+    tar -xzf $tarball.FullName -C ..\artifacts\npm-test\unpack
+    if ($LASTEXITCODE -ne 0) {throw "Exit Code: $LASTEXITCODE"}
+    $name = (Get-Content ..\artifacts\npm-test\unpack\package\package.json -Raw | ConvertFrom-Json).name
+    New-Item -ItemType Directory -Force (Split-Path "..\artifacts\npm-test\node_modules\$name") | Out-Null
+    Move-Item ..\artifacts\npm-test\unpack\package "..\artifacts\npm-test\node_modules\$name"
+    Remove-Item ..\artifacts\npm-test\unpack
+}
 
 echo "Run TypeScript smoke test"
 if (Test-Path SmokeTest.TypeScript\generated) {Remove-Item SmokeTest.TypeScript\generated -Recurse -Force}

@@ -2,11 +2,21 @@
 
 Command-line tool that automatically infers [TypedRest Endpoints](https://typedrest.net/endpoints/) from patterns in [OpenAPI/Swagger](https://swagger.io/resources/open-api/) documents and generates source code for TypedRest clients.
 
-Make sure you have the [.NET SDK](https://dotnet.microsoft.com/download) installed and run:
+There are several ways to get it:
 
-    dotnet tool install -g typedrest-codegen
+- With the [.NET SDK](https://dotnet.microsoft.com/download) installed, as a .NET tool:
 
-Alternatively, download a self-contained executable for Windows, Linux or macOS from the [GitHub releases](https://github.com/TypedRest/CodeGeneration/releases). These do not need .NET to be installed.
+      dotnet tool install -g typedrest-codegen
+
+- With [Node.js](https://nodejs.org/) installed, from the [`@typedrest/code-generation`](https://www.npmjs.com/package/@typedrest/code-generation) npm package. Run it directly with `npx`:
+
+      npx @typedrest/code-generation generate -l typescript -f myapi.yml -o src/myclient/ -s MyService --generate-dtos
+
+  or add it as a dev dependency, which pins the version and puts `typedrest-codegen` on the path of your npm scripts:
+
+      npm install --save-dev @typedrest/code-generation
+
+- As a self-contained executable for Windows, Linux or macOS from the [GitHub releases](https://github.com/TypedRest/CodeGeneration/releases).
 
 If you build your client with the .NET SDK, consider the [source generator](https://www.nuget.org/packages/TypedRest.SourceGenerator/) instead. It runs the same generator during compilation, without writing files to your source tree.
 

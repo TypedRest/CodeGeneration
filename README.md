@@ -4,14 +4,14 @@
 [![API documentation](https://img.shields.io/badge/api-docs-orange.svg)](https://code-generation.typedrest.net/)  
 Tool that automatically infers [TypedRest Endpoints](https://typedrest.net/endpoints/) from patterns in [OpenAPI/Swagger](https://swagger.io/resources/open-api/) documents and generates source code for TypedRest clients. It can generate C#, TypeScript, Kotlin and Java clients. It reads Swagger 2.0 and OpenAPI 3.0, 3.1 and 3.2 documents in JSON or YAML.
 
+Write a TypeScript client to disk with the command-line tool:
+
+    npx @typedrest/code-generation generate -l typescript -f myapi.yml -o src/myclient/ -s MyService --generate-dtos
+
 Write a C# client to disk with the command-line tool:
 
     dotnet tool install -g typedrest-codegen
     typedrest-codegen generate -f myapi.yml -o myclient/ -s MyService --generate-interfaces --generate-dtos
-
-Write a TypeScript client to disk with the command-line tool:
-
-    typedrest-codegen generate -l typescript -f myapi.yml -o src/myclient/ -s MyService --generate-dtos
 
 Write a Java or Kotlin client to disk with the command-line tool:
 
@@ -58,11 +58,16 @@ Roslyn source generator that builds C# clients during compilation.
 [![typedrest-codegen](https://img.shields.io/nuget/v/typedrest-codegen.svg?label=typedrest-codegen)](https://www.nuget.org/packages/typedrest-codegen/)  
 Command-line tool that writes the generated code to disk.
 
+## npm package
+
+[![@typedrest/code-generation](https://img.shields.io/npm/v/@typedrest/code-generation.svg?label=@typedrest/code-generation)](https://www.npmjs.com/package/@typedrest/code-generation)  
+The same command-line tool as a self-contained executable, for use with `npx` or as a dev dependency. Does not require .NET to be installed.
+
 ## Building
 
 The source code is in [`src/`](src/), config for building the API documentation is in [`doc/`](doc/) and generated build artifacts are placed in `artifacts/`. The source code does not contain version numbers. Instead the version is determined during CI using [GitVersion](https://gitversion.net/).
 
-To build run `.\build.ps1` or `./build.sh` (.NET SDK is automatically downloaded if missing using [0install](https://0install.net/)).
+To build run `.\build.ps1` or `./build.sh` (.NET SDK, Node.js and other tools are automatically downloaded if missing using [0install](https://0install.net/)).
 
 ## Contributing
 
