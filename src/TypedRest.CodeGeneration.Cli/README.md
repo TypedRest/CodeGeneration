@@ -57,7 +57,7 @@ The generated entry constructor configures the matching serializer at runtime (e
 
 Prefer the Kotlin generator if you can: TypedRest for the JVM is written in Kotlin, so that is the lower-friction direction. Use this one when your own source is Java.
 
-The layout matches the Kotlin generator's. Endpoints expose their children as JavaBean getters over `private final` fields, e.g. `client.getContacts().get("1337")`. DTOs become plain classes with public fields, a no-argument constructor and a full one.
+The layout matches the Kotlin generator's. Endpoints expose their children as JavaBean getters over `private final` fields, e.g. `client.getContacts().get("1337")`. DTOs become JavaBeans with private fields, public getters and setters, a no-argument constructor and a full one.
 
 `--generate-interfaces` also gives each generated endpoint an interface: the interface takes the plain name and the class beside it gets the `Impl` suffix. Without it there is no interface and the class keeps the plain name.
 

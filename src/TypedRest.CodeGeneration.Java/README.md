@@ -50,7 +50,7 @@ Each endpoint is built once into the field, so it keeps its response cache acros
 
 With `GenerateInterfaces` each generated endpoint also gets an interface, named the way TypedRest for the JVM names its own: the interface takes the plain name and the class beside it gets the `Impl` suffix. The getters are then declared on the interface and marked `@Override` on the class.
 
-DTOs become plain classes with public fields, a no-argument constructor and a full constructor — not `record`s, which need Java 16 and do not suit the serializers' construct-then-populate approach. Schemas with an `enum` become `enum`s.
+DTOs become JavaBeans: private fields with public getters and setters, a no-argument constructor and a full constructor — not `record`s, which need Java 16 and do not suit the serializers' construct-then-populate approach. Schemas with an `enum` become `enum`s.
 
 ### Nullability
 

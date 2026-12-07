@@ -43,4 +43,9 @@ public final class UsageJava {
         // The generated DTO has both a no-argument constructor for the serializer and a full one
         return new Contact(null, "John", "Doe");
     }
+
+    public static String rename(Contact contact) {
+        contact.setLastName(contact.getLastName().toUpperCase());
+        return contact.getFirstName();
+    }
 }

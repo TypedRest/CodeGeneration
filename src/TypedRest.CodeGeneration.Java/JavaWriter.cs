@@ -313,7 +313,7 @@ public sealed class JavaWriter(JvmSerializer serializer, bool entryConstructor =
     }
 
     /// <summary>
-    /// Writes a DTO as a class with public final fields and a constructor.
+    /// Writes a DTO as a JavaBean: private fields with public getters and setters, a no-argument constructor and a full one.
     /// </summary>
     private void WriteDto(JvmWriter writer, JvmDto type)
     {
@@ -329,14 +329,9 @@ public sealed class JavaWriter(JvmSerializer serializer, bool entryConstructor =
         {
             foreach (var property in type.Properties)
             {
-                writer.WriteDocComment(property.Summary, property.Deprecated);
-                if (property.Deprecated) writer.WriteLine("@Deprecated");
                 if (serializer.PropertyName(property.WireName) is {} annotation)
                     writer.WriteLine(annotation.Write());
-                if (nullableAnnotations && property.Type.Nullable)
-                    writer.WriteLine(Nullable.Write());
-
-                writer.WriteLine($"public {TypeExpression(property.Type)} {property.Name};");
+                writer.WriteLine($"private {NullableType(property)} {property.Name};");
                 writer.WriteLine();
             }
 
@@ -350,6 +345,9 @@ public sealed class JavaWriter(JvmSerializer serializer, bool entryConstructor =
                 writer.WriteLine();
                 WriteDtoConstructor(writer, type);
             }
+
+            foreach (var property in type.Properties)
+                WriteDtoAccessors(writer, property);
         }
 
         writer.WriteLine("}");
@@ -357,7 +355,7 @@ public sealed class JavaWriter(JvmSerializer serializer, bool entryConstructor =
 
     private void WriteDtoConstructor(JvmWriter writer, JvmDto type)
     {
-        string parameters = string.Join(", ", type.Properties.Select(x => $"{TypeExpression(x.Type)} {x.Name}"));
+        string parameters = string.Join(", ", type.Properties.Select(x => $"{NullableType(x)} {x.Name}"));
 
         writer.WriteDocComment($"Creates a {type.Identifier.Name} with all fields set.");
         writer.WriteLine($"public {type.Identifier.Name}({parameters}) {{");
@@ -368,6 +366,39 @@ public sealed class JavaWriter(JvmSerializer serializer, bool entryConstructor =
         }
         writer.WriteLine("}");
     }
+
+    /// <summary>
+    /// Writes the getter and setter for a property of a DTO, named following the JavaBean convention.
+    /// </summary>
+    private void WriteDtoAccessors(JvmWriter writer, JvmDtoProperty property)
+    {
+        string type = NullableType(property);
+        string suffix = char.ToUpperInvariant(property.Name[0]) + property.Name.Substring(1);
+
+        writer.WriteLine();
+        writer.WriteDocComment(property.Summary, property.Deprecated);
+        if (property.Deprecated) writer.WriteLine("@Deprecated");
+        writer.WriteLine($"public {type} get{suffix}() {{");
+        using (writer.Indent())
+            writer.WriteLine($"return {property.Name};");
+        writer.WriteLine("}");
+
+        writer.WriteLine();
+        writer.WriteDocComment(property.Summary, property.Deprecated);
+        if (property.Deprecated) writer.WriteLine("@Deprecated");
+        writer.WriteLine($"public void set{suffix}({type} {property.Name}) {{");
+        using (writer.Indent())
+            writer.WriteLine($"this.{property.Name} = {property.Name};");
+        writer.WriteLine("}");
+    }
+
+    /// <summary>
+    /// Writes the type of a DTO property, annotated with <c>@Nullable</c> if it is nullable and those annotations are enabled.
+    /// </summary>
+    private string NullableType(JvmDtoProperty property)
+        => nullableAnnotations && property.Type.Nullable
+            ? $"{Nullable.Write()} {TypeExpression(property.Type)}"
+            : TypeExpression(property.Type);
 
     private void WriteEnum(JvmWriter writer, JvmEnum type)
     {
