@@ -6,9 +6,18 @@ There are several ways to get it:
 
 - With the [.NET SDK](https://dotnet.microsoft.com/download) installed, as a .NET tool:
 
+      dnx typedrest-codegen generate -f myapi.yml -o myclient/ -s MyService --generate-interfaces --generate-dtos
+
+  or install it as a global .NET tool:
+
       dotnet tool install -g typedrest-codegen
 
-- With [Node.js](https://nodejs.org/) installed, from the [`@typedrest/code-generation`](https://www.npmjs.com/package/@typedrest/code-generation) npm package. Run it directly with `npx`:
+  To pin the version in a repository and be able to run it as `dotnet typedrest-codegen` (after `dotnet tool restore` on a fresh checkout):
+
+      dotnet new tool-manifest
+      dotnet tool install typedrest-codegen
+
+- With [Node.js](https://nodejs.org/) 18 or later installed, from the [`@typedrest/code-generation`](https://www.npmjs.com/package/@typedrest/code-generation) npm package. It does not need .NET. Run it directly with `npx`:
 
       npx @typedrest/code-generation generate -l typescript -f myapi.yml -o src/myclient/ -s MyService --generate-dtos
 
@@ -16,11 +25,13 @@ There are several ways to get it:
 
       npm install --save-dev @typedrest/code-generation
 
-- As a self-contained executable for Windows, Linux or macOS from the [GitHub releases](https://github.com/TypedRest/CodeGeneration/releases).
+- As a self-contained executable for Windows, Linux or macOS from the [GitHub releases](https://github.com/TypedRest/CodeGeneration/releases). It needs no runtime at all.
+
+The examples below call the tool `typedrest-codegen`. Depending on how you got it, that is `dnx typedrest-codegen`, `dotnet typedrest-codegen` or `npx @typedrest/code-generation`.
 
 If you build your client with the .NET SDK, consider the [source generator](https://www.nuget.org/packages/TypedRest.SourceGenerator/) instead. It runs the same generator during compilation, without writing files to your source tree.
 
-For a walkthrough see the **[usage guide](https://typedrest.net/code-generation/cli/)**.
+For a walkthrough, including which installation method to choose, see the **[usage guide](https://typedrest.net/code-generation/cli/)**.
 
 ## `generate`
 

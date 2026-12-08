@@ -4,19 +4,10 @@
 [![API documentation](https://img.shields.io/badge/api-docs-orange.svg)](https://code-generation.typedrest.net/)  
 Tool that automatically infers [TypedRest Endpoints](https://typedrest.net/endpoints/) from patterns in [OpenAPI/Swagger](https://swagger.io/resources/open-api/) documents and generates source code for TypedRest clients. It can generate C#, TypeScript, Kotlin and Java clients. It reads Swagger 2.0 and OpenAPI 3.0, 3.1 and 3.2 documents in JSON or YAML.
 
-Write a TypeScript client to disk with the command-line tool:
+Write a client to disk with the [command-line tool](src/TypedRest.CodeGeneration.Cli/README.md), using [Node.js](https://nodejs.org/) (`npx @typedrest/code-generation`) or the [.NET SDK](https://dotnet.microsoft.com/download) (`dnx typedrest-codegen`).
 
     npx @typedrest/code-generation generate -l typescript -f myapi.yml -o src/myclient/ -s MyService --generate-dtos
-
-Write a C# client to disk with the command-line tool:
-
-    dotnet tool install -g typedrest-codegen
-    typedrest-codegen generate -f myapi.yml -o myclient/ -s MyService --generate-interfaces --generate-dtos
-
-Write a Java or Kotlin client to disk with the command-line tool:
-
-    typedrest-codegen generate -l java -f myapi.yml -o src/main/java/ -s MyService -n com.mycompany.myservice --generate-dtos
-    typedrest-codegen generate -l kotlin -f myapi.yml -o src/main/kotlin/ -s MyService -n com.mycompany.myservice --generate-dtos
+    dnx typedrest-codegen generate -l kotlin -f myapi.yml -o src/main/kotlin/ -s MyService -n com.mycompany.myservice --generate-dtos
 
 Or generate a C# client during compilation instead, with nothing written to disk:
 
