@@ -37,6 +37,11 @@ ts() {
     $node ../artifacts/npm-test/node_modules/@typedrest/code-generation/bin/typedrest-codegen.js generate --generate-dtos -l typescript -f UnitTests/sample-$1.yml -o SmokeTest.TypeScript/generated/$3 -s $2
 }
 
+# rust <sample> <service> <output dir>
+rust() {
+    generate -l rust -f UnitTests/sample-$1.yml -o SmokeTest.Rust/generated/$3 -s $2
+}
+
 echo "Run unit tests"
 $dotnet test --no-build --configuration Release
 
@@ -80,3 +85,25 @@ ts reactive ReactiveSample reactive-sample
     $npm ci
     $npm run check
 )
+
+echo "Run Rust smoke test"
+rm -rf SmokeTest.Rust/generated
+rust v3       Sample         sample
+rust nested   NestedSample   nested_sample
+rust untyped  UntypedSample  untyped_sample
+rust generic  GenericSample  generic_sample
+rust inline   InlineSample   inline_sample
+rust reactive ReactiveSample reactive_sample
+# Uses the DTOs of the first sample instead of generating them
+$dotnet ../artifacts/Release/net10.0/TypedRest.CodeGeneration.Cli.dll generate -l rust -f UnitTests/sample-v3.yml -o SmokeTest.Rust/generated/own_dtos_sample -s OwnDtosSample --dto-namespace crate::sample::dtos
+if command -v cargo > /dev/null 2> /dev/null; then
+    (
+        cd SmokeTest.Rust
+        cargo test --quiet
+    )
+elif [ -n "$CI" ]; then
+    echo "Rust is not installed." >&2
+    exit 1
+else
+    echo "WARNING: Skipping compilation of the Rust smoke test, because Rust is not installed. Get it from https://rustup.rs/" >&2
+fi

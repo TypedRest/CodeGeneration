@@ -19,3 +19,6 @@
 /src/SmokeTest.Jvm/.gradle/
 /src/SmokeTest.Jvm/.kotlin/
 /src/SmokeTest.Jvm/build/
+/src/SmokeTest.Rust/generated/
+/src/SmokeTest.Rust/target/
+/src/SmokeTest.Rust/Cargo.lock

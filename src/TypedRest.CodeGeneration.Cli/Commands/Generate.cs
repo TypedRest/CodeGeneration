@@ -4,6 +4,7 @@ using TypedRest.CodeGeneration.CSharp;
 using TypedRest.CodeGeneration.Generation;
 using TypedRest.CodeGeneration.Java;
 using TypedRest.CodeGeneration.Kotlin;
+using TypedRest.CodeGeneration.Rust;
 using TypedRest.CodeGeneration.TypeScript;
 
 namespace TypedRest.CodeGeneration.Cli.Commands;
@@ -17,13 +18,13 @@ public class Generate : CommandBase
     [Option('s', "service-name", HelpText = "The service name to use for the entry endpoint.", Required = true)]
     public string ServiceName { get; set; } = default!;
 
-    [Option('l', "language", Default = CSharpClientGenerator.LanguageName, HelpText = "The language to generate: 'csharp', 'typescript', 'kotlin' or 'java'.")]
+    [Option('l', "language", Default = CSharpClientGenerator.LanguageName, HelpText = "The language to generate: 'csharp', 'typescript', 'kotlin', 'java' or 'rust'.")]
     public string Language { get; set; } = CSharpClientGenerator.LanguageName;
 
-    [Option('n', "namespace", HelpText = "The C# namespace for the endpoints, or the directory for TypeScript. Uses service-name if not set.")]
+    [Option('n', "namespace", HelpText = "The C# namespace for the endpoints, or the directory for TypeScript and Rust. Uses service-name if not set.")]
     public string? Namespace { get; set; }
 
-    [Option("dto-namespace", HelpText = "The C# namespace for the DTOs, or the directory for TypeScript. Uses namespace if not set.")]
+    [Option("dto-namespace", HelpText = "The C# namespace for the DTOs, or the directory for TypeScript and Rust. Uses namespace if not set. For Rust without generate-dtos, the path of an existing module, e.g. crate::model.")]
     public string? DtoNamespace { get; set; }
 
     [Option("generate-interfaces", HelpText = "Controls whether to generate interfaces for endpoints. C# only.")]
@@ -49,7 +50,8 @@ public class Generate : CommandBase
           .Add(new CSharpClientGenerator())
           .Add(new TypeScriptClientGenerator())
           .Add(new KotlinClientGenerator())
-          .Add(new JavaClientGenerator());
+          .Add(new JavaClientGenerator())
+          .Add(new RustClientGenerator());
 
     public override int Run()
     {
@@ -72,7 +74,7 @@ public class Generate : CommandBase
         if (Serializer != null)
         {
             if (options.SupportedSerializers.Count == 0)
-                log.Report(Messages.SerializerNotSupported());
+                log.Report(options is RustGenerationOptions ? Rust.Messages.SerializerNotSupported() : TypeScript.Messages.SerializerNotSupported());
             else if (!options.SupportedSerializers.Contains(Serializer, StringComparer.OrdinalIgnoreCase))
             {
                 Console.Error.WriteLine($"Error: Unknown serializer '{Serializer}' for language '{generator.Language}'. Expected one of: {string.Join(", ", options.SupportedSerializers)}.");
@@ -91,7 +93,7 @@ public class Generate : CommandBase
             csharp.LanguageVersion = languageVersion;
         }
         else if (LangVersion != "latest")
-            log.Report(Messages.LangVersionNotSupported());
+            log.Report(options is RustGenerationOptions ? Rust.Messages.LangVersionNotSupported() : TypeScript.Messages.LangVersionNotSupported());
 
         var (doc, _) = ReadDoc();
 

@@ -36,6 +36,7 @@ jobs:
           node-version: 26
           cache: npm
           cache-dependency-path: src/SmokeTest.TypeScript/package-lock.json
+      - run: rustup toolchain install stable --profile minimal
 
       # Build
       - name: Build

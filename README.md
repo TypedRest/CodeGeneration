@@ -2,7 +2,7 @@
 
 [![Build](https://github.com/TypedRest/CodeGeneration/actions/workflows/build.yml/badge.svg)](https://github.com/TypedRest/CodeGeneration/actions/workflows/build.yml)
 [![API documentation](https://img.shields.io/badge/api-docs-orange.svg)](https://code-generation.typedrest.net/)  
-Tool that automatically infers [TypedRest Endpoints](https://typedrest.net/endpoints/) from patterns in [OpenAPI/Swagger](https://swagger.io/resources/open-api/) documents and generates source code for TypedRest clients. It can generate C#, TypeScript, Kotlin and Java clients. It reads Swagger 2.0 and OpenAPI 3.0, 3.1 and 3.2 documents in JSON or YAML.
+Tool that automatically infers [TypedRest Endpoints](https://typedrest.net/endpoints/) from patterns in [OpenAPI/Swagger](https://swagger.io/resources/open-api/) documents and generates source code for TypedRest clients. It can generate C#, TypeScript, Kotlin, Java and Rust clients. It reads Swagger 2.0 and OpenAPI 3.0, 3.1 and 3.2 documents in JSON or YAML.
 
 Write a client to disk with the [command-line tool](src/TypedRest.CodeGeneration.Cli/README.md), using [Node.js](https://nodejs.org/) (`npx @typedrest/code-generation`) or the [.NET SDK](https://dotnet.microsoft.com/download) (`dnx typedrest-codegen`).
 
@@ -41,6 +41,9 @@ Generates Java source code for TypedRest clients from OpenAPI/Swagger documents.
 [![TypedRest.CodeGeneration.Kotlin](https://img.shields.io/nuget/v/TypedRest.CodeGeneration.Kotlin.svg?label=TypedRest.CodeGeneration.Kotlin)](https://www.nuget.org/packages/TypedRest.CodeGeneration.Kotlin/)  
 Generates Kotlin source code for TypedRest clients from OpenAPI/Swagger documents.
 
+[![TypedRest.CodeGeneration.Rust](https://img.shields.io/nuget/v/TypedRest.CodeGeneration.Rust.svg?label=TypedRest.CodeGeneration.Rust)](https://www.nuget.org/packages/TypedRest.CodeGeneration.Rust/)  
+Generates Rust source code for TypedRest clients from OpenAPI/Swagger documents.
+
 You can also [build your own generator](https://typedrest.net/code-generation/custom-code/) for more complex APIs. For the relevant types and methods take a look at the **[API documentation](https://code-generation.typedrest.net/)**.
 
 [![TypedRest.SourceGenerator](https://img.shields.io/nuget/v/TypedRest.SourceGenerator.svg?label=TypedRest.SourceGenerator)](https://www.nuget.org/packages/TypedRest.SourceGenerator/)  
@@ -58,7 +61,7 @@ The same command-line tool as a self-contained executable, for use with `npx` or
 
 The source code is in [`src/`](src/), config for building the API documentation is in [`doc/`](doc/) and generated build artifacts are placed in `artifacts/`. The source code does not contain version numbers. Instead the version is determined during CI using [GitVersion](https://gitversion.net/).
 
-To build run `.\build.ps1` or `./build.sh` (.NET SDK, Node.js and other tools are automatically downloaded if missing using [0install](https://0install.net/)).
+To build run `.\build.ps1` or `./build.sh` (.NET SDK, Node.js and other tools are automatically downloaded if missing using [0install](https://0install.net/)). The generated Rust code is only compiled if you have a [Rust toolchain](https://rustup.rs/) installed.
 
 ## Contributing
 

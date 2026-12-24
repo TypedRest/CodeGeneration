@@ -8,6 +8,7 @@ This library only models the endpoints. To turn them into source code, combine i
 
 - [TypedRest.CodeGeneration.CSharp](https://www.nuget.org/packages/TypedRest.CodeGeneration.CSharp/)
 - [TypedRest.CodeGeneration.TypeScript](https://www.nuget.org/packages/TypedRest.CodeGeneration.TypeScript/)
+- [TypedRest.CodeGeneration.Rust](https://www.nuget.org/packages/TypedRest.CodeGeneration.Rust/)
 
 ## Usage
 

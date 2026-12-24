@@ -61,6 +61,12 @@
       "automergeType": "branch"
     },
     {
+      "matchDatasources": ["crate"],
+      "groupName": "Rust smoke testing deps",
+      "automerge": true,
+      "automergeType": "branch"
+    },
+    {
       "description": "TypedRest for TypeScript is currently pinned to url-template 2.x",
       "matchPackagePatterns": ["url-template$"],
       "allowedVersions": "<3"

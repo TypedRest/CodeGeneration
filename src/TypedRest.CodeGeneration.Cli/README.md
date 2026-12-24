@@ -44,10 +44,10 @@ Generates a TypedRest client.
 | `-f`, `--file` (required)         | The path to the Swagger or OpenAPI spec file. Use `-` to read from standard input.                                                     |                  |
 | `-o`, `--output` (required)       | The directory to write the generated source code to.                                                                                   |                  |
 | `-s`, `--service-name` (required) | The service name to use for the entry endpoint.                                                                                        |                  |
-| `-l`, `--language`                | The language to generate: `csharp`, `typescript`, `kotlin` or `java`.                                                                  | `csharp`         |
-| `-n`, `--namespace`               | The namespace (C#), package (Kotlin/Java) or directory (TypeScript) for the endpoints.                                                 | the service name |
+| `-l`, `--language`                | The language to generate: `csharp`, `typescript`, `kotlin`, `java` or `rust`.                                                          | `csharp`         |
+| `-n`, `--namespace`               | The namespace (C#), package (Kotlin/Java) or directory (TypeScript/Rust) for the endpoints.                                            | the service name |
 | `--dto-namespace`                 | The same for the DTOs.                                                                                                                 | see below        |
-| `--generate-interfaces`           | Also generate interfaces for the endpoints. **Not for TypeScript.**                                                                    | off              |
+| `--generate-interfaces`           | Also generate interfaces for the endpoints. **Not for TypeScript and Rust.**                                                           | off              |
 | `--generate-dtos`                 | Also generate DTOs for the schemas in the document.                                                                                    | off              |
 | `--generate-entry-constructor`    | Give the entry endpoint a constructor taking the base URI. Pass `false` to write your own. **Not for TypeScript.**                     | on               |
 | `--lang-version`                  | The minimum C# version the generated code must compile with, using the same values as the MSBuild `LangVersion` property. **C# only.** | `latest`         |
@@ -101,6 +101,27 @@ Endpoints become `open class`es deriving from the TypedRest `Impl` classes and e
 `--serializer` picks `kotlinx` (default), `jackson` or `moshi`. kotlinx.serialization is what `EntryEndpoint` itself defaults to, so a client generated for it passes no serializer at all; the others are passed explicitly.
 
 Generating DTOs for `kotlinx` needs both the `kotlin("plugin.serialization")` Gradle plugin **and** an explicit `org.jetbrains.kotlinx:kotlinx-serialization-json` dependency: TypedRest depends on it only as `implementation`, so it does not reach your compile classpath, and the plugin adds the compiler plugin but no dependency.
+
+### Rust
+
+    typedrest-codegen generate -l rust -f myapi.yml -o src/my_service/ -s MyService --generate-dtos
+
+The output directory is a module. Add it to your crate with `mod my_service;`, or `#[rustfmt::skip] mod my_service;` if you use `cargo fmt`.
+
+The generated code uses the [`typedrest`](https://crates.io/crates/typedrest) crate and `serde` with its `derive` feature. Depending on the document it also needs:
+
+- `chrono` with its `serde` feature for `date` and `date-time` properties,
+- `uuid` with its `serde` feature for `uuid` properties,
+- `serde_json` for schemas without usable type information (e.g. `type: object` with no properties),
+- the `multipart` feature of `typedrest` for upload endpoints with a form field.
+
+Each generated type gets its own file, plus a `mod.rs` in each directory that declares and re-exports them. Here `--namespace` and `--dto-namespace` are modules relative to `--output`, defaulting to the output directory itself and to `dtos`. Without `--generate-dtos`, `--dto-namespace` is the path of an existing module that provides the DTOs instead, e.g. `crate::model` or the name of a crate.
+
+Endpoints become structs wrapping the TypedRest endpoint types and providing their children as methods, e.g. `client.contacts().get("1337")?.note()`. DTOs become structs with public fields, and schemas with an `enum` become enums. Optional properties are wrapped in an `Option`.
+
+The entry endpoint also implements `From<EntryEndpoint>`, so you can configure it using `EntryEndpoint::builder()`. `--generate-entry-constructor false` therefore only leaves out its `new()` function, in case you want to write your own.
+
+`--serializer` has no effect here, since the DTOs always use serde.
 
 ### TypeScript
 

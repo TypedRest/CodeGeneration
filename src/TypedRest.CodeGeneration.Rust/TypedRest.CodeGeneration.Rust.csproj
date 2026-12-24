@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Project properties -->
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
+    <Summary>Rust code generator for TypedRest clients from OpenAPI/Swagger</Summary>
+    <Description>Generates Rust source code for TypedRest clients from OpenAPI/Swagger documents.</Description>
+    <PackageTags>Typed REST OpenAPI Swagger CodeGen Rust</PackageTags>
+    <OutputPath>..\..\artifacts\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+
+  <!-- Dependencies -->
+  <ItemGroup>
+    <ProjectReference Include="..\TypedRest.CodeGeneration\TypedRest.CodeGeneration.csproj" />
+  </ItemGroup>
+
+</Project>

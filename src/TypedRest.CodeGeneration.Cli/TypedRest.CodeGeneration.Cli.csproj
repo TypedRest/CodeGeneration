@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Project properties -->
   <PropertyGroup>
@@ -43,6 +43,7 @@
     <ProjectReference Include="..\TypedRest.CodeGeneration.TypeScript\TypedRest.CodeGeneration.TypeScript.csproj" />
     <ProjectReference Include="..\TypedRest.CodeGeneration.Java\TypedRest.CodeGeneration.Java.csproj" />
     <ProjectReference Include="..\TypedRest.CodeGeneration.Kotlin\TypedRest.CodeGeneration.Kotlin.csproj" />
+    <ProjectReference Include="..\TypedRest.CodeGeneration.Rust\TypedRest.CodeGeneration.Rust.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CommandLineParser" Version="2.9.1" />

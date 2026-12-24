@@ -32,6 +32,18 @@ function Run-Npm {
     Run-Tool npm @("--command=npm", "https://apps.0install.net/javascript/node.xml") @args
 }
 
+function Run-Cargo {
+    # Cargo writes progress to stderr; failures are detected via the exit code below
+    $ErrorActionPreference = "Continue"
+    if (!(Get-Command cargo -ErrorAction SilentlyContinue)) {
+        if ($env:CI) {throw "Rust is not installed."}
+        Write-Warning "Skipping compilation of the Rust smoke test, because Rust is not installed. Get it from https://rustup.rs/"
+        return
+    }
+    cargo @args
+    if ($LASTEXITCODE -ne 0) {throw "Exit Code: $LASTEXITCODE"}
+}
+
 function Generate {
     Run-DotNet ..\artifacts\Release\net10.0\TypedRest.CodeGeneration.Cli.dll generate --generate-dtos @args
 }
@@ -45,6 +57,10 @@ function Jvm([string]$Sample, [string]$Service, [string]$NamespacePrefix) {
 # Uses the npm package (launcher and trimmed executable) instead of the .NET assembly
 function TypeScript([string]$Sample, [string]$Service, [string]$OutputDir) {
     Run-Node ..\artifacts\npm-test\node_modules\@typedrest\code-generation\bin\typedrest-codegen.js generate --generate-dtos -l typescript -f UnitTests\sample-$Sample.yml -o SmokeTest.TypeScript\generated\$OutputDir -s $Service
+}
+
+function Rust([string]$Sample, [string]$Service, [string]$OutputDir) {
+    Generate -l rust -f UnitTests\sample-$Sample.yml -o SmokeTest.Rust\generated\$OutputDir -s $Service
 }
 
 echo "Run unit tests"
@@ -88,6 +104,20 @@ TypeScript reactive ReactiveSample reactive-sample
 pushd SmokeTest.TypeScript
 Run-Npm ci
 Run-Npm run check
+popd
+
+echo "Run Rust smoke test"
+if (Test-Path SmokeTest.Rust\generated) {Remove-Item SmokeTest.Rust\generated -Recurse -Force}
+Rust v3       Sample         sample
+Rust nested   NestedSample   nested_sample
+Rust untyped  UntypedSample  untyped_sample
+Rust generic  GenericSample  generic_sample
+Rust inline   InlineSample   inline_sample
+Rust reactive ReactiveSample reactive_sample
+# Uses the DTOs of the first sample instead of generating them
+Run-DotNet ..\artifacts\Release\net10.0\TypedRest.CodeGeneration.Cli.dll generate -l rust -f UnitTests\sample-v3.yml -o SmokeTest.Rust\generated\own_dtos_sample -s OwnDtosSample --dto-namespace crate::sample::dtos
+pushd SmokeTest.Rust
+Run-Cargo test --quiet
 popd
 
 popd
